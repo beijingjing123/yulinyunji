@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>榆林云集数字化发展研究院 · 高质量发展工作指南电子手册</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="榆林云集数字化发展研究院高质量发展工作指南电子手册，35页超高清跨页阅读，支持目录、缩略图、检索、缩放与全屏。">
+<style>
+:root{
+  --brand:#00693e;
+  --brand-light:#0c8a55;
+  --brand-deep:#064932;
+  --ink:#0f2b22;
+  --muted:#7b8b84;
+  --bar:#0b2f24;
+  --bar-2:#123d2f;
+  --canvas:#151b18;
+  --panel:#ffffff;
+  --line:#e4ebe7;
+  --shadow:0 24px 70px rgba(0,0,0,.52), 0 2px 10px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--canvas);
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans CJK SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;color:#eaf2ee}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- App shell ---------- */
+.app{display:flex;flex-direction:column;height:100%;width:100%}
+
+/* ---------- Top bar ---------- */
+.topbar{height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;background:linear-gradient(90deg,#06251c 0%,#0b3528 55%,#0a2e23 100%);
+  border-bottom:1px solid rgba(255,255,255,.08);z-index:40;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:contain;flex:0 0 38px;
+  box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.brand-text{min-width:0}
+.brand-title{font-size:16px;font-weight:700;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:11px;color:#a9c7ba;letter-spacing:.06em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#c9f2dd;background:rgba(12,138,85,.26);
+  border:1px solid rgba(110,220,165,.35);border-radius:999px;padding:3px 9px;white-space:nowrap;margin-left:4px}
+.hd-badge i{width:6px;height:6px;border-radius:50%;background:#5ce69d;display:inline-block;box-shadow:0 0 8px #5ce69d}
+.top-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.tbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:7px;
+  font-size:13px;color:#d8eae1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);
+  transition:.18s;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.14);color:#fff}
+.tbtn.active{background:var(--brand-light);border-color:var(--brand-light);color:#fff}
+.tbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tbtn.primary{background:var(--brand);border-color:var(--brand-light);color:#fff;font-weight:600}
+.tbtn.primary:hover{background:var(--brand-light)}
+
+/* ---------- Stage ---------- */
+.stage{flex:1 1 auto;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 42%,#24312b 0%,#17201c 55%,#101613 100%);
+  user-select:none;touch-action:none}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:26px 26px;opacity:.45}
+.canvas{position:relative;flex:0 0 auto;will-change:transform;transform-origin:center center;cursor:grab;
+  box-shadow:var(--shadow);background:#fff;border-radius:2px;transition:width .18s ease,height .18s ease;
+  perspective:2400px;transform-style:preserve-3d}
+.canvas.pulling,.canvas.dragging{cursor:grabbing;transition:none}
+.canvas::after{content:"";position:absolute;top:1px;bottom:1px;right:-4px;width:4px;pointer-events:none;z-index:1;
+  background:linear-gradient(90deg,#d8dfdb,#f4f7f5 55%,#c6cfca);border-radius:0 2px 2px 0;box-shadow:2px 2px 6px rgba(0,0,0,.18)}
+.page-window{width:100%;height:100%;overflow:hidden;position:relative;background:#fff}
+/* 单页（封面/封底）的左侧装订边阴影 */
+.page-window:not(.spread)::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 3%,transparent 9%),
+             linear-gradient(270deg,rgba(0,0,0,.06),transparent 2%);opacity:.85}
+/* 双页内页：书本中缝褶皱（装订暗影 + 折痕高光 + 纸张弯曲受光） */
+.page-window.spread::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent calc(50% - .12%),rgba(255,255,255,.72) 50%,transparent calc(50% + .12%)),
+    linear-gradient(90deg,
+      transparent calc(50% - 2.4%),rgba(255,255,255,.24) calc(50% - 1.6%),transparent calc(50% - .8%),
+      transparent calc(50% + .8%),rgba(255,255,255,.20) calc(50% + 1.6%),transparent calc(50% + 2.4%)),
+    linear-gradient(90deg,
+      transparent calc(50% - 5.5%),
+      rgba(12,38,27,.04) calc(50% - 3.4%),
+      rgba(8,28,20,.13) calc(50% - 1.3%),
+      rgba(0,0,0,.28) calc(50% - .3%),
+      rgba(0,0,0,.34) 50%,
+      rgba(0,0,0,.28) calc(50% + .3%),
+      rgba(8,28,20,.13) calc(50% + 1.3%),
+      rgba(12,38,27,.04) calc(50% + 3.4%),
+      transparent calc(50% + 5.5%)),
+    linear-gradient(90deg,rgba(0,0,0,.07),transparent 5%,transparent 95%,rgba(0,0,0,.07))}
+.page-img{display:block;height:100%;width:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none}
+.vector-img{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .12s linear;filter:contrast(1.22) saturate(1.05)}
+.vector-img.ready{opacity:1}
+/* 矢量层就绪后隐藏位图底图：避免 3D 翻页时双层叠加产生重影 */
+.vec-ready > .page-img:not(.vector-img){visibility:hidden}
+.half .page-img,.half .vector-img{width:200%;height:100%;max-width:none}
+.half-right .page-img,.half-right .vector-img{transform:translateX(-50%)}
+
+/* ---------- 3D 立体翻页：双页只翻一侧，单页整页翻 ---------- */
+.static-side{position:absolute;top:0;bottom:0;z-index:10;overflow:hidden;display:none;background:#fff}
+.static-side.active{display:block}
+.static-side.left{left:0;width:50%}
+.static-side.right{left:50%;width:50%}
+.static-side .page-img{height:100%;width:200%;max-width:none}
+.static-side.right .page-img{transform:translateX(-50%)}
+.static-side.left::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(90deg,transparent 80%,rgba(0,0,0,.26) 100%)}
+.static-side.right::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.26) 0%,transparent 20%)}
+
+.flip-sheet{position:absolute;inset:0;z-index:20;display:none;pointer-events:none;transform-style:preserve-3d;
+  transform-origin:left center;will-change:transform}
+.flip-sheet.active{display:block}
+/* 双页：只翻右半页，绕中缝向左翻 */
+.flip-sheet.side-right{left:50%;width:50%;transform-origin:left center}
+.flip-sheet.side-right.next{animation:flipSideNext .58s cubic-bezier(.55,.06,.32,1) forwards}
+@keyframes flipSideNext{0%{transform:rotateY(var(--flip-start,0deg))} 100%{transform:rotateY(-180deg)}}
+/* 双页往回：只翻左半页，绕中缝向右翻 */
+.flip-sheet.side-left{left:0;width:50%;transform-origin:right center}
+.flip-sheet.side-left.prev{animation:flipSidePrev .58s cubic-bezier(.55,.06,.32,1) forwards}
+@keyframes flipSidePrev{0%{transform:rotateY(var(--flip-start,0deg))} 100%{transform:rotateY(180deg)}}
+/* 单页（封面/封底）：整页翻并快速收尾淡出 */
+.flip-sheet.single.next{animation:flipNext .56s cubic-bezier(.55,.06,.32,1) forwards}
+.flip-sheet.single.prev{animation:flipPrev .56s cubic-bezier(.55,.06,.32,1) forwards;transform-origin:right center}
+@keyframes flipNext{
+  0%{transform:rotateY(var(--flip-start,0deg));opacity:1}
+  40%{opacity:1}
+  88%{opacity:.12}
+  100%{transform:rotateY(-180deg);opacity:0}
+}
+@keyframes flipPrev{
+  0%{transform:rotateY(var(--flip-start,0deg));opacity:1}
+  40%{opacity:1}
+  88%{opacity:.12}
+  100%{transform:rotateY(180deg);opacity:0}
+}
+/* 拖拽已过 90° 松手时，直接按标准动画后半段显示纸背 */
+.flip-sheet.past-mid .flip-front,.flip-sheet.past-mid .flip-front img{opacity:0 !important}
+.flip-sheet.past-mid .flip-back,.flip-sheet.past-mid .flip-back img{opacity:1 !important}
+.flip-face{position:absolute;inset:0;overflow:hidden;background:#fff;
+  box-shadow:0 6px 26px rgba(0,0,0,.24)}
+/* 单页纸背素白；双页单侧翻页纸背显示目标跨页的另一半（预镜像，翻过后正立） */
+.flip-back{opacity:0;transform:scaleX(-1)}
+.flip-sheet.single .flip-back{background:linear-gradient(90deg,#f4f7f5,#e8eeeb 50%,#fafcfb)}
+.flip-sheet.single .flip-back img{display:none}
+.flip-sheet .flip-front{animation:faceFront .58s step-end forwards}
+/* 纸张立起时正面内容随反光淡出，避免接近 90° 时的透视镜像 */
+.flip-sheet .flip-front img{animation:faceContentFade .58s ease-out forwards}
+@keyframes faceContentFade{0%,12%{opacity:1} 35%,100%{opacity:0}}
+.flip-sheet .flip-back{animation:faceBack .58s step-end forwards}
+@keyframes faceFront{0%,49.9%{opacity:1} 50%,100%{opacity:0}}
+@keyframes faceBack{0%,49.9%{opacity:0} 50%,100%{opacity:1}}
+.flip-face::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0}
+.flip-front::after{background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(0,0,0,.10) 28%,rgba(255,255,255,.16) 68%,rgba(0,0,0,.28))}
+.flip-back::after{background:linear-gradient(270deg,rgba(0,0,0,.34),rgba(0,0,0,.08) 35%,rgba(255,255,255,.14) 80%)}
+.flip-sheet .flip-front::after{animation:shadeFront .58s ease-in-out forwards}
+.flip-sheet .flip-back::after{animation:shadeBack .58s ease-in-out forwards}
+@keyframes shadeFront{0%{opacity:0} 45%{opacity:.85} 100%{opacity:.15}}
+@keyframes shadeBack{0%{opacity:.45} 55%{opacity:.85} 100%{opacity:0}}
+/* 拖拽跟手：整本书不动，只让被拉起的纸张绕书脊实时旋转 */
+.flip-sheet.manual{animation:none !important;transition:none}
+.flip-sheet.manual .flip-front,.flip-sheet.manual .flip-back{animation:none}
+.flip-sheet.manual .flip-front img,.flip-sheet.manual .flip-back img{animation:none}
+.flip-sheet.manual .flip-front::after,.flip-sheet.manual .flip-back::after{animation:none;opacity:var(--flip-shade,0)}
+.canvas.dragging{transition:none}
+.canvas.dragging .page-window{box-shadow:inset 0 0 0 1px rgba(0,105,62,.25)}
+.loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;
+  border:3px solid rgba(0,105,62,.16);border-top-color:var(--brand);border-radius:50%;
+  animation:spin .8s linear infinite;display:none;z-index:5}
+.loading.show{display:block}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.nav-zone{position:absolute;top:0;bottom:0;width:64px;z-index:12;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nav-zone.left{left:0}
+.nav-zone.right{right:0}
+.nav-arrow{width:44px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,32,24,.55);border:1px solid rgba(255,255,255,.14);color:#e8f5ee;
+  opacity:.5;transition:.2s;backdrop-filter:blur(4px)}
+.nav-zone:hover .nav-arrow{opacity:1;background:rgba(0,105,62,.78)}
+.nav-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.zoom-hint{position:absolute;top:14px;right:18px;z-index:15;font-size:11px;color:#b9d5c7;
+  background:rgba(6,37,28,.68);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:5px 10px;
+  pointer-events:none;letter-spacing:.02em}
+.zoom-hint b{color:#7ce6ae;font-weight:600}
+
+/* ---------- Side panel ---------- */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:44;opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.open{opacity:1;pointer-events:auto}
+.panel{position:absolute;top:0;bottom:0;left:0;width:360px;max-width:88vw;background:var(--panel);color:var(--ink);
+  z-index:45;box-shadow:12px 0 42px rgba(0,0,0,.35);transform:translateX(-105%);transition:transform .26s cubic-bezier(.22,.61,.36,1);
+  display:flex;flex-direction:column}
+.panel.open{transform:translateX(0)}
+.panel-head{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;border-bottom:1px solid var(--line);background:#fbfdfc}
+.panel-head h2{font-size:15px;font-weight:700;color:var(--brand-deep);letter-spacing:.03em}
+.panel-close{width:30px;height:30px;border-radius:6px;color:#667a71;font-size:20px;line-height:1}
+.panel-close:hover{background:#eef4f0;color:var(--brand)}
+.panel-body{flex:1;overflow-y:auto;padding:14px 16px 24px;scrollbar-width:thin;scrollbar-color:#c9d9d0 transparent}
+.panel-body::-webkit-scrollbar{width:6px}
+.panel-body::-webkit-scrollbar-thumb{background:#c9d9d0;border-radius:3px}
+.panel-view{display:none}
+.panel-view.active{display:block}
+
+/* TOC */
+.toc-item{margin-bottom:6px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.toc-item.front{border:0;background:transparent}
+.toc-head{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;text-align:left;transition:.15s}
+.toc-head:hover,.toc-head.current{background:#f0f8f3}
+.toc-num{font-size:19px;font-weight:800;color:var(--brand);flex:0 0 34px;letter-spacing:-.03em}
+.toc-title{font-size:13.5px;font-weight:700;color:#16392d;line-height:1.35;flex:1}
+.toc-page{font-size:11px;color:#8da197;white-space:nowrap}
+.toc-sub{display:none;border-top:1px dashed #e5eee8;padding:6px 0 8px 59px;background:#fbfdfc}
+.toc-item.expanded .toc-sub{display:block}
+.toc-sub button{display:block;width:100%;text-align:left;font-size:12.5px;color:#4b665a;padding:6px 10px 6px 0;line-height:1.4}
+.toc-sub button:hover{color:var(--brand);font-weight:600}
+.toc-sub button.current{color:var(--brand);font-weight:700}
+
+/* Thumbnails */
+.thumb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.thumb-card{border:2px solid transparent;border-radius:8px;overflow:hidden;background:#f6f9f7;
+  box-shadow:0 1px 4px rgba(0,0,0,.07);transition:.16s;text-align:left;padding:0}
+.thumb-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.thumb-card.current{border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,105,62,.14)}
+.thumb-card img{width:100%;display:block;aspect-ratio:5120/3475;object-fit:cover;background:#fff}
+.thumb-meta{display:flex;align-items:baseline;gap:6px;padding:6px 8px 7px}
+.thumb-n{font-size:11px;font-weight:800;color:var(--brand)}
+.thumb-t{font-size:11px;color:#405d50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Search */
+.search-box{display:flex;gap:8px;margin-bottom:14px}
+.search-box input{flex:1;height:38px;border:1px solid #cfddd4;border-radius:7px;padding:0 12px;font-size:13px;outline:none;color:var(--ink);background:#fff}
+.search-box input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,105,62,.12)}
+.search-box button{height:38px;padding:0 14px;border-radius:7px;background:var(--brand);color:#fff;font-size:13px;font-weight:600}
+.search-summary{font-size:12px;color:#7a8e84;margin-bottom:10px}
+.result{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff;transition:.15s}
+.result:hover{border-color:var(--brand);background:#f4faf6}
+.result-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.result-p{font-size:11px;font-weight:700;color:#fff;background:var(--brand);border-radius:4px;padding:2px 7px}
+.result-title{font-size:13px;font-weight:700;color:#173a2d}
+.result-desc{font-size:11.5px;color:#6c8276;line-height:1.5}
+.result mark{background:#d8f3e4;color:#045c36;border-radius:2px;padding:0 2px}
+
+/* Help */
+.help-block{background:#f6faf7;border:1px solid var(--line);border-radius:9px;padding:13px 15px;margin-bottom:12px}
+.help-block h3{font-size:13px;color:var(--brand-deep);margin-bottom:8px}
+.help-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#4b665a;padding:5px 0;border-bottom:1px dashed #e3ece6}
+.help-row:last-child{border:0}
+kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid #d2e0d7;border-bottom-width:2px;
+  border-radius:4px;padding:1px 6px;font-size:11px;color:#1d4a38}
+.help-note{font-size:12px;color:#5b7367;line-height:1.7}
+.help-note strong{color:var(--brand)}
+
+/* ---------- Bottom bar ---------- */
+.bottombar{flex:0 0 56px;height:56px;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:0 12px;background:linear-gradient(180deg,#0d382b,#09291f);border-top:1px solid rgba(255,255,255,.09);z-index:40;
+  overflow-x:auto;scrollbar-width:none}
+.bottombar::-webkit-scrollbar{display:none}
+.bbtn{height:34px;min-width:34px;padding:0 9px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:#d6e8de;font-size:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:.16s;white-space:nowrap}
+.bbtn:hover:not(:disabled){background:rgba(255,255,255,.15);color:#fff}
+.bbtn.active{background:var(--brand-light);border-color:var(--brand-light);color:#fff}
+.bbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sep{width:1px;height:22px;background:rgba(255,255,255,.14);margin:0 5px;flex:0 0 1px}
+.page-box{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);
+  border-radius:6px;height:34px;padding:0 8px}
+.page-box input{width:38px;height:26px;border:0;background:transparent;text-align:center;font-size:13px;font-weight:700;
+  color:#fff;outline:none;-moz-appearance:textfield}
+.page-box input::-webkit-outer-spin-button,.page-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.page-box span{font-size:12px;color:#98b8a9}
+.zoom-label{min-width:46px;text-align:center;font-size:12px;font-weight:600;color:#e0f2e8}
+
+/* toast */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(12px);z-index:90;
+  background:rgba(6,37,28,.92);border:1px solid rgba(120,220,170,.3);color:#eaf8f0;
+  padding:9px 16px;border-radius:8px;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:900px){
+  .brand-sub,.hd-badge{display:none}
+  .topbar{height:54px;flex-basis:54px;padding:0 10px}
+  .brand-title{font-size:13.5px}
+  .tbtn span{display:none}
+  .tbtn{padding:0 9px}
+  .bottombar{justify-content:flex-start}
+  .bbtn .txt{display:none}
+  .nav-zone{width:48px}
+  .nav-arrow{width:34px;height:52px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo.webp" alt="榆林云集数字化发展研究院">
+      <div class="brand-text">
+        <div class="brand-title">榆林云集数字化发展研究院 · 高质量发展工作指南</div>
+        <div class="brand-sub">主管单位：榆林市数据局　|　编制单位：榆林云集数字化发展研究院　|　2026年08月</div>
+      </div>
+      <span class="hd-badge"><i></i>纯矢量渲染 · 任意缩放不失真</span>
+    </div>
+    <div class="top-actions">
+      <button class="tbtn" data-panel="toc" title="目录">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>目录</span>
+      </button>
+      <button class="tbtn" data-panel="thumbs" title="缩略图">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>缩略图</span>
+      </button>
+      <button class="tbtn" data-panel="search" title="搜索">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>搜索</span>
+      </button>
+      <button class="tbtn" data-panel="help" title="使用帮助">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg><span>帮助</span>
+      </button>
+      <a class="tbtn primary" href="assets/原版矢量画册.pdf" download="榆林云集数字化发展研究院高质量发展工作指南.pdf" title="下载原版矢量PDF">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span>原版PDF</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Reading stage -->
+  <main class="stage" id="stage">
+    <div class="zoom-hint" id="zoomHint">矢量超清 <b>按屏幕像素实时渲染</b> · 文字不糊</div>
+    <div class="nav-zone left" id="zonePrev" title="上一页（←）">
+      <div class="nav-arrow"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></div>
+    </div>
+    <div class="nav-zone right" id="zoneNext" title="下一页（→）">
+      <div class="nav-arrow"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
+    </div>
+    <div class="canvas" id="canvas">
+      <div class="loading" id="loading"></div>
+      <div class="page-window" id="pageWindow">
+        <img class="page-img" id="pageImg" src="assets/pages/p01.webp" alt="手册页面">
+        <img class="page-img vector-img" id="vectorImg" alt="矢量手册页面">
+      </div>
+      <div class="static-side" id="staticSide">
+        <img class="page-img" alt="">
+        <img class="page-img vector-img" alt="">
+      </div>
+      <div class="flip-sheet" id="flipSheet">
+        <div class="flip-face flip-front" id="flipFront">
+          <img class="page-img" alt="">
+          <img class="page-img vector-img" alt="">
+        </div>
+        <div class="flip-face flip-back" id="flipBack">
+          <img class="page-img" alt="">
+          <img class="page-img vector-img" alt="">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Side panel -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="panel" id="panel" aria-hidden="true">
+    <div class="panel-head">
+      <h2 id="panelTitle">目录</h2>
+      <button class="panel-close" id="panelClose" title="关闭">×</button>
+    </div>
+    <div class="panel-body">
+      <div class="panel-view" id="view-toc"></div>
+      <div class="panel-view" id="view-thumbs"><div class="thumb-grid" id="thumbGrid"></div></div>
+      <div class="panel-view" id="view-search">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="输入章节、制度或关键词…" autocomplete="off">
+          <button id="searchBtn">搜索</button>
+        </div>
+        <div class="search-summary" id="searchSummary">可检索 35 页标题、章节与核心关键词</div>
+        <div id="searchResults"></div>
+      </div>
+      <div class="panel-view" id="view-help">
+        <div class="help-block">
+          <h3>超高清显示说明</h3>
+          <p class="help-note">本手册默认<strong>按屏幕高度完整适配</strong>：封面与封底为单页，其余内页为双页跨页，整页一屏显示、无需上下拖动；底部「双页」按钮可切换为全单页逐页精读。内容采用<strong>纯矢量实时渲染</strong>（文字转路径的 SVG，按当前屏幕像素与缩放倍率实时光栅化，正文与标题矢量描边加粗、对比度增强），<strong>放大多少倍都不会发糊、无锯齿、无重采样灰边</strong>，等效 PPI 随缩放无限提升。阅读小字时点击底部 <strong>「精读」</strong> 可一键放大约 2 倍并拖动细读；「+」或 <kbd>Ctrl</kbd>+滚轮可继续放大；亦保留 5K（5120 × 3475，约 310 PPI）无损底图与原版矢量 PDF。</p>
+        </div>
+        <div class="help-block">
+          <h3>快捷键</h3>
+          <div class="help-row"><span>上一页 / 下一页</span><span><kbd>←</kbd> <kbd>→</kbd> 或 <kbd>PageUp</kbd> <kbd>PageDown</kbd></span></div>
+          <div class="help-row"><span>首页 / 末页</span><span><kbd>Home</kbd> <kbd>End</kbd></span></div>
+          <div class="help-row"><span>放大 / 缩小</span><span><kbd>+</kbd> <kbd>−</kbd> / <kbd>Ctrl</kbd>+滚轮</span></div>
+          <div class="help-row"><span>适应窗口 / 原图 1:1</span><span><kbd>0</kbd> / <kbd>1</kbd></span></div>
+          <div class="help-row"><span>全屏 / 搜索</span><span><kbd>F</kbd> / <kbd>/</kbd></span></div>
+          <div class="help-row"><span>关闭面板</span><span><kbd>Esc</kbd></span></div>
+        </div>
+        <div class="help-block">
+          <h3>阅读提示</h3>
+          <p class="help-note">按住页面<strong>向左拉</strong>，整本书位置不动，被拉起的纸张随鼠标绕书脊翻到最左侧，松手翻到下一页；<strong>向右拉</strong>则纸张翻到最右侧、松手翻回上一页，无论拉多远<strong>每次只翻一页</strong>（触屏左右滑动同样有效）；点击页面<strong>右半区</strong>下一页、<strong>左半区</strong>上一页；放大后按住鼠标拖动查看细节，此时拖拽不翻页，按「全页」恢复；双击页面在「适应窗口」与「200% 放大」间切换；「单页」模式适合手机与窄屏逐页精读。</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom bar -->
+  <footer class="bottombar">
+    <button class="bbtn" data-panel="thumbs" title="缩略图"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="txt">缩略图</span></button>
+    <button class="bbtn" data-panel="toc" title="目录"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="txt">目录</span></button>
+    <button class="bbtn" data-panel="search" title="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">搜索</span></button>
+    <span class="sep"></span>
+    <button class="bbtn" id="btnFirst" title="第一页"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5l-9 7 9 7V5z"/></svg></button>
+    <button class="bbtn" id="btnPrev" title="上一页"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div class="page-box"><input id="pageInput" type="number" min="1" max="35" value="1" aria-label="页码"><span id="pageTotal">/ 35</span></div>
+    <button class="bbtn" id="btnNext" title="下一页"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="bbtn" id="btnLast" title="最后一页"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l9 7-9 7V5z"/></svg></button>
+    <span class="sep"></span>
+    <button class="bbtn" id="btnZoomOut" title="缩小"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg></button>
+    <span class="zoom-label" id="zoomLabel">适应</span>
+    <button class="bbtn" id="btnZoomIn" title="放大"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg></button>
+    <button class="bbtn" id="btnFit" title="适应窗口"><span class="txt">全页</span><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="bbtn" id="btnNative" title="原图 1:1 超清"><span class="txt">原图1:1</span><svg viewBox="0 0 24 24"><path d="M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+    <span class="sep"></span>
+    <button class="bbtn" id="btnRead" title="小字精读：单页 + 放大"><span class="txt">精读</span></button>
+    <button class="bbtn" id="btnMode" title="切换双页排版 / 全单页阅读"><span class="txt" id="modeText">双页</span></button>
+    <button class="bbtn" id="btnPlay" title="自动翻页"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5z"/></svg><span class="txt">自动</span></button>
+    <button class="bbtn" id="btnFull" title="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="txt">全屏</span></button>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 手册数据（以原版 PDF 内容为准） ================= */
+const IMG_W = 5120, IMG_H = 3475;
+const FULL_AR = 5120 / 3475;
+const PAGES = [
+  {t:'封面 · 榆林云集数字化发展研究院', k:'封面 榆林云集数字化发展研究院 高质量发展工作指南 榆林市数据局 刘厚德 2026'},
+  {t:'前言 Preface · 适用范围', k:'前言 适用范围 编制目的 榆林云集数字化发展研究院 高质量发展工作指南'},
+  {t:'目录 CONTENTS', k:'目录 contents 九大板块 设立批复 上位政策 机构概况 发展规划 管理制度 智库文化 重点项目 考核评价 附则'},
+  {t:'01 设立批复与证照文件', k:'设立批复 证照文件 业务主管单位批复 行政许可决定书 民办非企业单位登记证书 党支部成立批复'},
+  {t:'02 上位政策文件汇编索引', k:'上位政策 文件汇编 索引 国家层面政策文件 省级层面政策文件 市级层面实践参考 数字中国 数据要素'},
+  {t:'03 机构基础概况 · 研究院简介（政务精简版）', k:'机构基础概况 研究院简介 政务精简版 成立背景 宗旨 业务范围'},
+  {t:'研究院简介（完整报告版）', k:'研究院简介 完整报告版 机构性质 使命愿景 核心职能 发展定位'},
+  {t:'组织架构与部门职能详解（一）', k:'组织架构 部门职能 党支部 理事会 监事会 院总负责人 综合管理部'},
+  {t:'组织架构与部门职能详解（二）', k:'组织架构 科研课题部 产业赋能部 智库专家委员会 项目实施部 对外合作部 宣传合规岗'},
+  {t:'核心定位与核心价值阐释', k:'核心定位 核心价值 五大核心价值 政产学研用 数字经济 能源转型'},
+  {t:'SWOT分析与治理逻辑', k:'SWOT分析 治理逻辑 优势 劣势 机会 威胁 五环治理逻辑'},
+  {t:'发展历程与里程碑', k:'发展历程 里程碑 筹备 设立 发展'},
+  {t:'04 中长期发展规划与顶层设计 · 十五五发展规划', k:'中长期发展规划 顶层设计 十五五 2026—2030 指导思想 基本原则 发展目标'},
+  {t:'总体发展目标与五大重点工程', k:'总体发展目标 五大重点工程 重点任务 量化指标 2026 2030'},
+  {t:'年度指标分解与动态评估', k:'年度指标分解 动态评估 资质 专利 软著 荣誉 动态台账 KPI'},
+  {t:'顶层设计体系 · 业务边界与负面清单', k:'顶层设计体系 五位一体 核心业务体系 业务正面边界 业务负面清单 红线 严禁触碰'},
+  {t:'05 内部治理全套管理制度 · 总则与党建制度', k:'内部治理 管理制度总则 党建工作管理制度 三会一课 党建引领'},
+  {t:'理事会议事规则', k:'理事会议事规则 分级决策 回避制度 表决 会议纪要'},
+  {t:'监事监督管理制度 · 人事人力资源管理制度', k:'监事监督管理制度 人事人力资源管理制度 聘用 考核 薪酬 培训 退出'},
+  {t:'财务资产管理制度', k:'财务资产管理制度 分级审批 预算 报销规范 公益专款 全生命周期管理 财务公开 审计监督'},
+  {t:'印章、档案、证书管理制度', k:'印章管控 档案管理 资质证书管理 数字化台账 用印审批'},
+  {t:'科研项目管理制度 · 对外合作与活动管理制度', k:'科研项目管理制度 三级评审 成果边界 对外合作与活动管理制度 尽调闭环 SOP强制'},
+  {t:'重大事项报告制度 · 信息公开与舆情风险防控制度', k:'重大事项报告制度 分级报备 追责机制 信息公开 舆情风险防控 四级审核 意识形态'},
+  {t:'制度通用附则 · 06 智库文化、岗位职责体系', k:'制度通用附则 智库文化 岗位职责体系 深度加强'},
+  {t:'专家智库委员会管理办法 · 组织文化体系', k:'专家智库委员会管理办法 智库定位 专家分类 入库标准 聘任履职考核退出 组织文化体系 使命愿景 价值观 训训 全员行为负面清单'},
+  {t:'全员岗位职责说明书', k:'全员岗位职责说明书 院长 科研课题负责人 产业赋能负责人 项目实施负责人 对外合作负责人 宣传合规岗'},
+  {t:'07 重点项目矩阵 · 重点建设项目总台账', k:'重点项目矩阵 高质量发展战略 重点建设项目总台账 风险 保障 量化指标 榆能化工数字化转型大模型 榆商企业家大讲堂'},
+  {t:'重点专项与四大核心战略及年度落地路径', k:'能源产业数字化专项课题 白皮书编制 能源数字化专家智库建设 项目全生命周期管理规范 四大核心战略 年度落地路径'},
+  {t:'战略合作单位动态管理 · 全领域风险防控体系 · 08 考核评价', k:'战略合作单位动态管理 合作单位分级 合作单位台账 全领域风险防控体系 考核评价 自查 应急保障'},
+  {t:'年度绩效综合考评体系', k:'年度绩效综合考评体系 院级整体考核 部门考核 项目专项考核 个人绩效考核 容错纠错机制'},
+  {t:'常态化合规自查清单 · 突发事件应急处置预案', k:'常态化合规自查清单 月度 季度 年度全面自查 突发事件应急处置预案 应急组织 处置流程'},
+  {t:'分类应急处置专项预案 · 09 附则', k:'分类应急处置专项预案 舆情负面 财务风险 合作纠纷 安全事件 附则 深度加强'},
+  {t:'指南修订、审议、备案流程 · 生效说明与解释权', k:'指南修订 审议 备案流程 修订原则 生效说明 解释权 效力层级'},
+  {t:'配套附件与表单模板（附件一至四）', k:'配套附件 表单模板 用印审批单 科研项目立项申请表 对外合作合规尽调表 重大事项报备表'},
+  {t:'配套附件与表单模板（附件五至六）', k:'附件五 问题整改销号通知单 附件六 年度绩效考核简表'}
+];
+const CHAPTERS = [
+  {num:'01',title:'设立批复与证照文件',page:4,items:[
+    ['业务主管单位批复',4],['行政许可决定书',4],['民办非企业单位登记证书',4],['党支部成立批复',4]]},
+  {num:'02',title:'上位政策文件汇编索引',page:5,items:[
+    ['国家层面政策文件',5],['省级层面政策文件',5],['市级层面实践参考',5]]},
+  {num:'03',title:'机构基础概况（深度加强）',page:6,items:[
+    ['研究院简介（政务精简版）',6],['研究院简介（完整报告版）',7],['组织架构与部门职能详解',8],
+    ['核心定位与核心价值阐释',10],['SWOT分析与治理逻辑',11],['发展历程与里程碑',12]]},
+  {num:'04',title:'中长期发展规划与顶层设计（深度加强）',page:13,items:[
+    ['十五五发展规划（2026—2030）',13],['总体发展目标与五大重点工程',14],
+    ['年度指标分解与动态评估',15],['资质、专利、软著、荣誉动态台账',15],
+    ['顶层设计体系与业务边界',16],['业务负面清单（红线，严禁触碰）',16]]},
+  {num:'05',title:'内部治理全套管理制度（深度加强）',page:17,items:[
+    ['管理制度总则',17],['党建工作管理制度',17],['理事会议事规则',18],
+    ['监事监督与人事人力资源管理制度',19],['财务资产管理制度',20],['印章、档案、证书管理制度',21],
+    ['科研项目管理制度',22],['对外合作与活动管理制度',22],['重大事项报告制度',23],
+    ['信息公开与舆情风险防控制度',23],['制度通用附则',24]]},
+  {num:'06',title:'智库文化、岗位职责体系（深度加强）',page:24,items:[
+    ['专家智库委员会管理办法',25],['组织文化体系',25],['全员岗位职责说明书',26]]},
+  {num:'07',title:'重点项目矩阵、高质量发展战略（深度加强）',page:27,items:[
+    ['重点建设项目总台账',27],['能源产业数字化专项课题与白皮书编制',28],
+    ['能源数字化专家智库建设项目',28],['项目全生命周期管理规范',28],
+    ['四大核心战略及年度落地路径',28],['战略合作单位动态管理',29],['全领域风险防控体系',29]]},
+  {num:'08',title:'考核评价、自查与应急保障（深度加强）',page:29,items:[
+    ['年度绩效综合考评体系',30],['常态化合规自查清单',31],['突发事件应急处置预案',31],
+    ['分类应急处置专项预案',32]]},
+  {num:'09',title:'附则（深度加强）',page:32,items:[
+    ['指南修订、审议、备案流程',33],['生效说明与解释权',33],['配套附件与表单模板',34]]}
+];
+
+/* ================= 状态 ================= */
+const N = PAGES.length;
+let step = 0;               // 当前阅读序列索引
+let halfMode = false;       // false=默认混合排版（封面/封底单页，其余双页）；true=全单页精读
+let zoom = 1;               // 1 = 高度适应屏幕；>1 = 放大精读
+let panX = 0, panY = 0;
+let fitW = 0, fitH = 0;
+let drag = null;
+let flipTimer = null;
+let playTimer = null;
+let activePanel = null;
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), canvas = $('canvas'), pageWindow = $('pageWindow'), pageImg = $('pageImg'), vectorImg = $('vectorImg');
+
+// 默认排版：封面单页 → 第 2~35 跨页双页 → 封底单页
+const READ_ORDER = (() => {
+  const a = [{s:1, d:'right'}];
+  for (let sp = 2; sp <= N; sp++) a.push({s:sp, d:'full'});
+  a.push({s:1, d:'left'});
+  return a;
+})();
+// 全单页精读顺序：封面 → 全部内页逐页 → 封底
+const HALF_ORDER = (() => {
+  const a = [{s:1, d:'right'}];
+  for (let sp = 2; sp <= N; sp++) a.push({s:sp, d:'left'}, {s:sp, d:'right'});
+  a.push({s:1, d:'left'});
+  return a;
+})();
+function order(){ return halfMode ? HALF_ORDER : READ_ORDER; }
+function totalSteps(){ return order().length; }
+function currentSpread(){ return order()[step].s; }
+function currentSide(){ return order()[step].d; }
+function stepFor(sp, side){ return order().findIndex(x => x.s === sp && x.d === side); }
+
+/* ================= 尺寸与缩放 ================= */
+function calcFit(){
+  const pad = window.innerWidth < 900 ? 12 : 40;
+  const availW = Math.max(240, stage.clientWidth - pad);
+  const availH = Math.max(180, stage.clientHeight - 20);
+  const ar = currentSide() === 'full' ? IMG_W / IMG_H : (IMG_W / 2) / IMG_H;
+  // 优先按屏幕高度适配，整页完整显示；仅在窄屏受宽度限制时等比缩小
+  if (availW / availH > ar){ fitH = availH; fitW = availH * ar; }
+  else { fitW = availW; fitH = availW / ar; }
+}
+function nativeZoom(){ return IMG_W / fitW; }
+function readZoom(){ return Math.max(1, Math.min(2.0, (stage.clientWidth - 64) / fitW)); }
+function clampPan(){
+  const cw = fitW * zoom, ch = fitH * zoom;
+  const maxX = Math.max(0, (cw - stage.clientWidth) / 2 + 80);
+  const maxY = Math.max(0, (ch - stage.clientHeight) / 2 + 80);
+  panX = Math.max(-maxX, Math.min(maxX, panX));
+  panY = Math.max(-maxY, Math.min(maxY, panY));
+  if (zoom <= 1.001){ panX = 0; panY = 0; }
+}
+function applyLayout(){
+  calcFit();
+  const w = fitW * zoom, h = fitH * zoom;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  canvas.style.transform = `translate3d(${panX}px, ${panY}px, 0)`;
+  clampPan();
+  canvas.style.transform = `translate3d(${panX}px, ${panY}px, 0)`;
+  const pct = Math.round(zoom * 100);
+  $('zoomLabel').textContent = zoom <= 1.005 ? '适应' : (Math.abs(zoom - nativeZoom()) < .03 ? '原图' : pct + '%');
+  $('btnNative').classList.toggle('active', Math.abs(zoom - nativeZoom()) < .03);
+  $('btnFit').classList.toggle('active', zoom <= 1.005);
+  $('zoomHint').innerHTML = `矢量超清 <b>文字转路径</b> · ${Math.round(zoom * 100)}% 实时渲染`;
+  positionNavZones();
+}
+// 翻页键紧贴纸张页面左右两侧外侧，随书页宽高与窗口变化自动贴合
+function positionNavZones(){
+  const sw = stage.clientWidth, w = fitW * zoom;
+  const leftEdge = (sw - w) / 2 + panX, rightEdge = leftEdge + w;
+  const zoneW = window.innerWidth < 900 ? 48 : 64, gap = 12;
+  const prev = $('zonePrev'), next = $('zoneNext');
+  if (zoom <= 1.005){
+    prev.style.left = Math.max(0, Math.min(leftEdge - gap - zoneW, sw - zoneW)) + 'px';
+    prev.style.right = 'auto';
+    next.style.left = Math.max(0, Math.min(rightEdge + gap, sw - zoneW)) + 'px';
+    next.style.right = 'auto';
+  } else {
+    prev.style.left = '0px'; prev.style.right = 'auto';
+    next.style.left = (sw - zoneW) + 'px'; next.style.right = 'auto';
+  }
+}
+function setZoom(z, cx, cy){
+  calcFit();
+  const old = zoom;
+  zoom = Math.max(1, Math.min(nativeZoom() * 1.02, z));
+  if (cx !== undefined){
+    const ratio = zoom / old;
+    panX = (panX - (cx - stage.clientWidth / 2)) * ratio + (cx - stage.clientWidth / 2);
+    panY = (panY - (cy - stage.clientHeight / 2)) * ratio + (cy - stage.clientHeight / 2);
+  } else if (zoom <= 1.005){ panX = panY = 0; }
+  applyLayout();
+}
+function resetPan(){ panX = panY = 0; applyLayout(); }
+
+/* ================= 页面渲染 ================= */
+function preload(n){
+  if (n < 1 || n > N) return;
+  const p = String(n).padStart(2,'0');
+  const im = new Image(); im.src = `assets/pages/p${p}.webp`;
+  const sv = new Image(); sv.src = `assets/vector/p${p}.svg`;
+}
+function renderPage(animate){
+  const spread = currentSpread(), side = currentSide();
+  const p = String(spread).padStart(2,'0');
+  const src = `assets/pages/p${p}.webp`;
+  const vsrc = `assets/vector/p${p}.svg`;
+  pageWindow.classList.toggle('half', side !== 'full');
+  pageWindow.classList.toggle('half-right', side === 'right');
+  pageWindow.classList.toggle('spread', side === 'full');
+  if (pageImg.getAttribute('src') !== src){
+    $('loading').classList.add('show');
+    pageImg.onload = () => $('loading').classList.remove('show');
+    pageImg.onerror = () => { $('loading').classList.remove('show'); toast('页面加载失败，请确认 assets 目录完整'); };
+    pageImg.src = src;
+  }
+  // 纯矢量层：按屏幕像素实时光栅化，彻底消除小字发糊
+  vectorImg.classList.remove('ready');
+  pageWindow.classList.remove('vec-ready');
+  const markVec = () => {
+    if (vectorImg.getAttribute('src') !== vsrc) return;
+    vectorImg.classList.add('ready');
+    pageWindow.classList.add('vec-ready');
+  };
+  if (vectorImg.getAttribute('src') !== vsrc){
+    vectorImg.onload = markVec;
+    vectorImg.src = vsrc;
+  } else if (vectorImg.complete && vectorImg.naturalWidth){
+    markVec();
+  }
+  $('pageInput').value = step + 1;
+  $('pageInput').max = totalSteps();
+  $('pageTotal').textContent = `/ ${totalSteps()}`;
+  $('btnFirst').disabled = step === 0;
+  $('btnPrev').disabled = step === 0;
+  $('btnNext').disabled = step >= totalSteps() - 1;
+  $('btnLast').disabled = step >= totalSteps() - 1;
+  const label = step === 0 ? '封面 · 榆林云集数字化发展研究院'
+    : step === totalSteps() - 1 ? '封底 · 赋能能源数字转型 构筑塞上科创未来'
+    : (side === 'full' ? PAGES[spread-1].t : `${PAGES[spread-1].t} · ${side==='left'?'左页':'右页'}`);
+  document.title = `${String(spread).padStart(2,'0')} ${label} · 榆林云集数字化发展研究院电子手册`;
+  syncCurrentHighlights();
+  applyLayout();
+  preload(spread - 1); preload(spread + 1);
+}
+/* ---------- 3D 立体翻页：双页只翻一侧，单页整页翻 ---------- */
+function setFaceImages(el, spread, side){
+  const p = String(spread).padStart(2,'0');
+  const webp = `assets/pages/p${p}.webp`, svg = `assets/vector/p${p}.svg`;
+  el.classList.toggle('half', side !== 'full');
+  el.classList.toggle('half-right', side === 'right');
+  const imgs = el.querySelectorAll('img');
+  const base = imgs[0], vec = imgs[1];
+  if (base.getAttribute('src') !== webp) base.src = webp;
+  vec.classList.remove('ready');
+  el.classList.remove('vec-ready');
+  const mark = () => { vec.classList.add('ready'); el.classList.add('vec-ready'); };
+  vec.onload = mark;
+  vec.src = svg;
+  if (vec.complete && vec.naturalWidth) mark();
+}
+let manualFlip = null;
+function cleanupFlip(){
+  clearTimeout(flipTimer);
+  manualFlip = null;
+  const sheet = $('flipSheet');
+  sheet.className = 'flip-sheet';
+  sheet.style.transform = '';
+  sheet.style.transition = '';
+  sheet.style.removeProperty('--flip-start');
+  $('staticSide').className = 'static-side';
+  ['flipFront','flipBack'].forEach(id => {
+    const el = $(id);
+    el.style.opacity = '';
+    el.style.transition = '';
+    el.querySelectorAll('img').forEach(i => i.style.opacity = '');
+  });
+}
+function prepareFlip(targetStep, dir, fromStep = step){
+  const d = (dir === 1 || dir === 'next') ? 'next' : 'prev';
+  const sheet = $('flipSheet'), stat = $('staticSide');
+  cleanupFlip();
+  const fromSpread = order()[fromStep].s, fromSide = order()[fromStep].d;
+  const toSpread = order()[targetStep].s, toSide = order()[targetStep].d;
+  if (fromSide === 'full' && toSide === 'full'){
+    if (d === 'next'){
+      // 只翻右侧页：正面=当前右半，背面=目标左半，左侧当前页保持静止
+      sheet.classList.add('side-right','next');
+      setFaceImages($('flipFront'), fromSpread, 'right');
+      setFaceImages($('flipBack'), toSpread, 'left');
+      stat.classList.add('active','left');
+      setFaceImages(stat, fromSpread, 'left');
+    } else {
+      // 往回只翻左侧页：正面=当前左半，背面=目标右半，右侧当前页保持静止
+      sheet.classList.add('side-left','prev');
+      setFaceImages($('flipFront'), fromSpread, 'left');
+      setFaceImages($('flipBack'), toSpread, 'right');
+      stat.classList.add('active','right');
+      setFaceImages(stat, fromSpread, 'right');
+    }
+  } else {
+    // 封面/封底单页：整页翻
+    sheet.classList.add('single', d);
+    setFaceImages($('flipFront'), fromSpread, fromSide);
+  }
+  step = targetStep;
+  panX = panY = 0;
+  renderPage(null);
+  return sheet;
+}
+function startFlip(targetStep, dir, startAngle = 0, fromStep = step){
+  const sheet = prepareFlip(targetStep, dir, fromStep);
+  // 与点击按键完全相同的标准翻页动画；拖拽松手时仅从当前跟手角度续播
+  if (startAngle) sheet.style.setProperty('--flip-start', startAngle + 'deg');
+  if (Math.abs(startAngle) >= 90) sheet.classList.add('past-mid');
+  void sheet.offsetWidth;
+  sheet.classList.add('active');
+  flipTimer = setTimeout(cleanupFlip, 600);
+}
+/* 跟手翻纸：整本书位置固定，只按拖拽进度旋转正在翻的那一页 */
+function beginManualFlip(dir, base = step){
+  const targetStep = Math.max(0, Math.min(totalSteps() - 1, base + dir));
+  if (targetStep === base) return null;
+  const sheet = prepareFlip(targetStep, dir, base);
+  sheet.style.transition = 'none';
+  sheet.classList.add('active','manual');
+  manualFlip = {dir, fromStep: base, targetStep, angle: 0};
+  setManualAngle(0);
+  return manualFlip;
+}
+function setManualAngle(angle){
+  if (!manualFlip) return;
+  const a = Math.min(180, Math.abs(angle)), showFront = a < 90;
+  const front = $('flipFront'), back = $('flipBack');
+  $('flipSheet').style.transform = `rotateY(${angle}deg)`;
+  front.style.opacity = showFront ? '1' : '0';
+  back.style.opacity = showFront ? '0' : '1';
+  front.querySelectorAll('img').forEach(i => i.style.opacity = showFront ? String(Math.max(0, 1 - Math.max(0, a - 60) / 28)) : '0');
+  back.querySelectorAll('img').forEach(i => i.style.opacity = showFront ? '0' : String(Math.min(1, (a - 90) / 20)));
+  const shade = Math.sin(a * Math.PI / 180) * 0.85;
+  front.style.setProperty('--flip-shade', String(shade));
+  back.style.setProperty('--flip-shade', String(shade * 0.85));
+  manualFlip.angle = angle;
+}
+function endManualFlip(dx, dy){
+  if (!manualFlip) return false;
+  const mf = manualFlip, dir = mf.dir;
+  const commit = Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 0.8;
+  manualFlip = null;
+  if (commit){
+    // 统一走点击按键的标准翻页动画（时长、曲线、正反面切换与光影完全一致）
+    startFlip(mf.targetStep, dir, mf.angle, mf.fromStep);
+  } else {
+    // 未达翻页阈值：纸张平滑回正，页码不变
+    const sheet = $('flipSheet'), front = $('flipFront'), back = $('flipBack');
+    sheet.classList.remove('manual');
+    sheet.style.transition = 'transform .18s cubic-bezier(.55,.06,.32,1)';
+    sheet.style.transform = 'rotateY(0deg)';
+    front.style.transition = back.style.transition = 'opacity .12s linear';
+    front.style.opacity = '1';
+    back.style.opacity = '0';
+    front.querySelectorAll('img').forEach(i => i.style.opacity = '1');
+    back.querySelectorAll('img').forEach(i => i.style.opacity = '0');
+    step = mf.fromStep;
+    renderPage(null);
+    flipTimer = setTimeout(cleanupFlip, 220);
+  }
+  return true;
+}
+function goToStep(target, animate){
+  const total = totalSteps();
+  const s = Math.max(0, Math.min(total - 1, target));
+  if (s === step) return;
+  if (animate && Math.abs(s - step) === 1){
+    startFlip(s, s > step ? 'next' : 'prev');
+    return;
+  }
+  cleanupFlip();
+  step = s;
+  panX = panY = 0;
+  renderPage(null);
+}
+function goToPage(page, side){
+  const p = Math.max(1, Math.min(N, page));
+  const targetSide = p === 1 ? 'right' : (halfMode ? 'left' : 'full');
+  const s = stepFor(p, targetSide);
+  goToStep(s >= 0 ? s : 0, true);
+}
+function flip(dir){ goToStep(step + dir, dir > 0 ? 'next' : 'prev'); }
+
+/* ================= 面板与目录 ================= */
+const PANEL_NAMES = {toc:'目录',thumbs:'缩略图',search:'检索',help:'使用帮助'};
+function openPanel(name){
+  if (activePanel === name){ closePanel(); return; }
+  activePanel = name;
+  document.querySelectorAll('.panel-view').forEach(v => v.classList.remove('active'));
+  $('view-' + name).classList.add('active');
+  $('panelTitle').textContent = PANEL_NAMES[name];
+  $('panel').classList.add('open'); $('scrim').classList.add('open');
+  $('panel').setAttribute('aria-hidden','false');
+  document.querySelectorAll('[data-panel]').forEach(b => b.classList.toggle('active', b.dataset.panel === name));
+  if (name === 'search') setTimeout(() => $('searchInput').focus(), 180);
+}
+function closePanel(){
+  activePanel = null;
+  $('panel').classList.remove('open'); $('scrim').classList.remove('open');
+  $('panel').setAttribute('aria-hidden','true');
+  document.querySelectorAll('[data-panel]').forEach(b => b.classList.remove('active'));
+}
+function buildTOC(){
+  const box = $('view-toc');
+  let html = '';
+  [1,2,3].forEach(p => {
+    html += `<div class="toc-item front"><button class="toc-head" data-goto="${p}">
+      <span class="toc-num" style="font-size:13px;color:#8ba599">${String(p).padStart(2,'0')}</span>
+      <span class="toc-title">${PAGES[p-1].t}</span><span class="toc-page">P${String(p).padStart(2,'0')}</span></button></div>`;
+  });
+  CHAPTERS.forEach((ch, idx) => {
+    html += `<div class="toc-item" data-ch="${idx}">
+      <button class="toc-head" data-goto="${ch.page}" data-expand="${idx}">
+        <span class="toc-num">${ch.num}</span><span class="toc-title">${ch.title}</span><span class="toc-page">P${String(ch.page).padStart(2,'0')}</span>
+      </button><div class="toc-sub">${ch.items.map(([t,p])=>`<button data-goto="${p}">${t} <span style="float:right;color:#9db1a7">P${String(p).padStart(2,'0')}</span></button>`).join('')}</div></div>`;
+  });
+  box.innerHTML = html;
+  box.addEventListener('click', e => {
+    const expand = e.target.closest('[data-expand]');
+    if (expand){
+      const item = expand.closest('.toc-item');
+      item.classList.toggle('expanded');
+      goToPage(Number(expand.dataset.goto));
+      return;
+    }
+    const btn = e.target.closest('[data-goto]');
+    if (btn){ goToPage(Number(btn.dataset.goto)); closePanel(); }
+  });
+}
+function buildThumbs(){
+  $('thumbGrid').innerHTML = PAGES.map((p, i) => `
+    <button class="thumb-card" data-goto="${i+1}">
+      <img src="assets/thumbs/t${String(i+1).padStart(2,'0')}.webp" alt="第${i+1}页" loading="lazy">
+      <div class="thumb-meta"><span class="thumb-n">${String(i+1).padStart(2,'0')}</span><span class="thumb-t">${p.t}</span></div>
+    </button>`).join('');
+  $('thumbGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-goto]');
+    if (b){ goToPage(Number(b.dataset.goto)); closePanel(); }
+  });
+}
+function syncCurrentHighlights(){
+  const sp = currentSpread();
+  document.querySelectorAll('.thumb-card').forEach(el => el.classList.toggle('current', Number(el.dataset.goto) === sp));
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    if (el.classList.contains('toc-head') || el.classList.contains('thumb-card') || el.parentElement.classList.contains('toc-sub'))
+      el.classList.toggle('current', Number(el.dataset.goto) === sp);
+  });
+}
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function hl(text, q){
+  const s = esc(text);
+  if (!q) return s;
+  return s.replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','gi'), '<mark>$1</mark>');
+}
+function doSearch(){
+  const q = $('searchInput').value.trim();
+  const out = $('searchResults');
+  if (!q){ out.innerHTML = ''; $('searchSummary').textContent = '可检索 35 页标题、章节与核心关键词'; return; }
+  const hits = [];
+  PAGES.forEach((p, i) => {
+    const hay = p.t + ' ' + p.k;
+    if (hay.toLowerCase().includes(q.toLowerCase())) hits.push({p:i+1, t:p.t, k:p.k});
+  });
+  $('searchSummary').textContent = `找到 ${hits.length} 个相关页面`;
+  out.innerHTML = hits.length ? hits.map(h => `
+    <button class="result" data-goto="${h.p}">
+      <div class="result-top"><span class="result-p">P${String(h.p).padStart(2,'0')}</span><span class="result-title">${hl(h.t,q)}</span></div>
+      <div class="result-desc">${hl(h.k.split(' ').slice(0,14).join(' · '),q)}</div>
+    </button>`).join('') : '<p style="font-size:12.5px;color:#8a9d93;padding:12px 4px">未找到匹配内容，可尝试更短的关键词，如「制度」「规划」「应急」「附件」。</p>';
+}
+function toast(msg){
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ================= 自动翻页与全屏 ================= */
+function togglePlay(){
+  if (playTimer){ clearInterval(playTimer); playTimer = null; $('btnPlay').classList.remove('active'); return; }
+  $('btnPlay').classList.add('active');
+  playTimer = setInterval(() => {
+    if (step >= totalSteps() - 1){ togglePlay(); toast('已播放至最后一页'); return; }
+    flip(1);
+  }, 4200);
+  toast('已开启自动翻页');
+}
+function stopPlay(){ if (playTimer) togglePlay(); }
+function toggleFull(){
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>toast('当前浏览器不支持全屏'));
+  else document.exitFullscreen?.();
+}
+document.addEventListener('fullscreenchange', () => $('btnFull').classList.toggle('active', !!document.fullscreenElement));
+
+/* ================= 事件绑定 ================= */
+document.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click', () => openPanel(b.dataset.panel)));
+$('panelClose').addEventListener('click', closePanel);
+$('scrim').addEventListener('click', closePanel);
+$('zonePrev').addEventListener('click', () => { stopPlay(); flip(-1); });
+$('zoneNext').addEventListener('click', () => { stopPlay(); flip(1); });
+$('btnFirst').addEventListener('click', () => goToStep(0,'prev'));
+$('btnLast').addEventListener('click', () => goToStep(totalSteps()-1,'next'));
+$('btnPrev').addEventListener('click', () => flip(-1));
+$('btnNext').addEventListener('click', () => flip(1));
+$('pageInput').addEventListener('change', e => {
+  const v = Math.max(1, Math.min(totalSteps(), parseInt(e.target.value, 10) || 1));
+  goToStep(v - 1, true);
+});
+$('btnZoomIn').addEventListener('click', () => setZoom(zoom * 1.25));
+$('btnZoomOut').addEventListener('click', () => setZoom(zoom / 1.25));
+$('btnFit').addEventListener('click', () => { zoom = 1; resetPan(); });
+$('btnNative').addEventListener('click', () => { zoom = nativeZoom(); resetPan(); toast('已切换至原图 1:1 超清显示'); });
+function locateStep(sp, side){
+  let s = stepFor(sp, side);
+  if (s < 0) s = order().findIndex(x => x.s === sp);
+  return s < 0 ? 0 : s;
+}
+$('btnMode').addEventListener('click', () => {
+  const sp = currentSpread(), side = currentSide();
+  halfMode = !halfMode;
+  $('modeText').textContent = halfMode ? '单页' : '双页';
+  $('btnMode').classList.toggle('active', halfMode);
+  step = locateStep(sp, side);
+  zoom = 1; panX = panY = 0;
+  $('btnRead').classList.remove('active');
+  renderPage(null);
+  toast(halfMode ? '已切换为全单页阅读' : '已切换为双页排版（封面/封底单页）');
+});
+$('btnRead').addEventListener('click', () => {
+  const sp = currentSpread(), side = currentSide();
+  if (halfMode && zoom > 1.05){
+    halfMode = false;
+    $('modeText').textContent = '双页';
+    $('btnMode').classList.remove('active');
+    step = locateStep(sp, side);
+    zoom = 1; panX = panY = 0;
+    $('btnRead').classList.remove('active');
+    renderPage(null);
+    toast('已返回双页排版');
+  } else {
+    halfMode = true;
+    $('modeText').textContent = '单页';
+    $('btnMode').classList.add('active');
+    step = locateStep(sp, side);
+    zoom = readZoom(); panX = panY = 0;
+    $('btnRead').classList.add('active');
+    renderPage(null);
+    toast('已开启大字精读，可拖动阅读全页');
+  }
+});
+$('btnPlay').addEventListener('click', togglePlay);
+$('btnFull').addEventListener('click', toggleFull);
+$('searchInput').addEventListener('input', doSearch);
+$('searchBtn').addEventListener('click', doSearch);
+$('searchResults').addEventListener('click', e => {
+  const b = e.target.closest('[data-goto]');
+  if (b){ goToPage(Number(b.dataset.goto)); closePanel(); }
+});
+$('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ const first = $('searchResults').querySelector('[data-goto]'); if (first){ goToPage(Number(first.dataset.goto)); closePanel(); } }
+});
+
+// 鼠标滚轮缩放 / 拖拽平移 / 双击放大
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) > 0){
+    setZoom(zoom * (e.deltaY < 0 ? 1.14 : 1 / 1.14), e.clientX, e.clientY);
+  }
+}, {passive:false});
+// 拖拽翻页：整本书位置不变，被拉起的纸张随鼠标绕书脊翻转到最左/最右，松手只翻一页
+let press = null, clickFlipTimer = null;
+canvas.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  clearTimeout(clickFlipTimer);
+  press = {x:e.clientX, y:e.clientY, t:Date.now(), zoom, pulled:false};
+  if (zoom > 1.005){
+    drag = {x:e.clientX, y:e.clientY, px:panX, py:panY};
+    canvas.classList.add('dragging');
+  } else {
+    stopPlay();
+  }
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+});
+canvas.addEventListener('pointermove', e => {
+  if (drag){
+    panX = drag.px + (e.clientX - drag.x);
+    panY = drag.py + (e.clientY - drag.y);
+    clampPan();
+    canvas.style.transform = `translate3d(${panX}px, ${panY}px, 0)`;
+    return;
+  }
+  if (!press || press.zoom > 1.005) return;
+  const dx = e.clientX - press.x, dy = e.clientY - press.y;
+  if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 0.8){
+    press.pulled = true;
+    canvas.classList.add('pulling');
+    const dir = dx < 0 ? 1 : -1;
+    if (!manualFlip || manualFlip.dir !== dir){
+      const base = manualFlip ? manualFlip.fromStep : step;
+      if (!beginManualFlip(dir, base)) return;
+    }
+    // 纸张跟手旋转：0° → ±180°，整体画布始终不动
+    const span = Math.max(180, stage.clientWidth * 0.42);
+    const p = Math.max(0, Math.min(1, Math.abs(dx) / span));
+    setManualAngle((dir === 1 ? -180 : 180) * p);
+  } else if (manualFlip){
+    setManualAngle(0);
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  if (drag){ canvas.classList.remove('dragging'); drag = null; }
+  if (press && press.zoom <= 1.005){
+    const dx = e.clientX - press.x, dy = e.clientY - press.y;
+    const dist = Math.hypot(dx, dy);
+    canvas.classList.remove('pulling');
+    clearTimeout(clickFlipTimer);
+    if (!endManualFlip(dx, dy) && !press.pulled && dist < 10 && Date.now() - press.t < 450){
+      const rect = canvas.getBoundingClientRect();
+      const goNext = e.clientX >= rect.left + rect.width / 2;
+      clickFlipTimer = setTimeout(() => { stopPlay(); flip(goNext ? 1 : -1); }, 210);
+    }
+  }
+  press = null;
+});
+canvas.addEventListener('pointercancel', () => {
+  if (manualFlip) endManualFlip(0, 0);
+  drag = null; press = null;
+  canvas.classList.remove('dragging','pulling');
+});
+canvas.addEventListener('dblclick', () => {
+  clearTimeout(clickFlipTimer);
+  if (zoom <= 1.005) setZoom(2); else { zoom = 1; resetPan(); }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown'){ e.preventDefault(); stopPlay(); flip(1); }
+  else if (k === 'ArrowLeft' || k === 'PageUp'){ e.preventDefault(); stopPlay(); flip(-1); }
+  else if (k === 'Home'){ goToStep(0,'prev'); }
+  else if (k === 'End'){ goToStep(totalSteps()-1,'next'); }
+  else if (k === '+' || k === '='){ setZoom(zoom * 1.25); }
+  else if (k === '-'){ setZoom(zoom / 1.25); }
+  else if (k === '0'){ zoom = 1; resetPan(); }
+  else if (k === '1'){ zoom = nativeZoom(); resetPan(); }
+  else if (k === 'f' || k === 'F'){ toggleFull(); }
+  else if (k === '/'){ e.preventDefault(); openPanel('search'); }
+  else if (k === 'Escape'){ closePanel(); }
+});
+window.addEventListener('resize', () => applyLayout());
+
+/* ================= 启动 ================= */
+buildTOC();
+buildThumbs();
+$('modeText').textContent = '双页';
+$('btnMode').classList.remove('active');
+const urlPage = parseInt(new URLSearchParams(location.search).get('p'), 10);
+if (urlPage >= 1 && urlPage <= N){
+  const s = stepFor(urlPage, urlPage === 1 ? 'right' : 'full');
+  if (s >= 0) step = s;
+}
+zoom = 1;
+renderPage(null);
+</script>
+</body>
+</html>
