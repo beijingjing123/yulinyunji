@@ -593,6 +593,8 @@ function resetPan(){ panX = panY = 0; applyLayout(); }
 // 加载策略：手机先秒开 1600px 专用底图（约 86KB/页），桌面先开 3072px(186 PPI) 底图；
 // 桌面矢量层空闲渐进叠加，手机默认不下载矢量，放大精读时才按需加载，避免慢网转圈
 const vectorCache = new Set();
+const fullCache = new Set();
+let renderToken = 0;
 let vecTimer = null;
 let vectorActive = false;
 function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches; }
@@ -613,7 +615,7 @@ function syncVectorForZoom(){
 function preload(n){
   if (n < 1 || n > N) return;
   const p = String(n).padStart(2,'0');
-  const run = () => { const im = new Image(); im.src = `assets/${baseDir()}/p${p}.webp`; };
+  const run = () => { const im = new Image(); im.onload = () => fullCache.add(p); im.src = `assets/${baseDir()}/p${p}.webp`; };
   if (window.requestIdleCallback) requestIdleCallback(run, {timeout:isMobileView() ? 4000 : 1500});
   else setTimeout(run, isMobileView() ? 1000 : 350);
 }
@@ -648,21 +650,45 @@ function renderPage(animate){
   const spread = currentSpread(), side = currentSide();
   const p = String(spread).padStart(2,'0');
   const src = `assets/${baseDir()}/p${p}.webp`;
+  const previewSrc = `assets/preview/p${p}.webp`;
   const vsrc = `assets/vector/p${p}.svg`;
+  const myToken = ++renderToken;
+  const afterFull = () => {
+    fullCache.add(p);
+    if (isMobileView()) preload(spread + 1);
+    else { preload(spread - 1); preload(spread + 1); }
+  };
   pageWindow.classList.toggle('half', side !== 'full');
   pageWindow.classList.toggle('half-right', side === 'right');
   pageWindow.classList.toggle('spread', side === 'full');
-  if (pageImg.getAttribute('src') !== src){
+  if (fullCache.has(p)){
+    $('loading').classList.remove('show');
+    if (pageImg.getAttribute('src') !== src){ pageImg.onload = null; pageImg.src = src; }
+  } else if (pageImg.getAttribute('src') !== src){
     $('loading').classList.add('show');
+    const startHi = () => {
+      if (myToken !== renderToken) return;
+      const hi = new Image();
+      hi.onload = () => {
+        if (myToken !== renderToken) return;
+        fullCache.add(p);
+        pageImg.onload = () => $('loading').classList.remove('show');
+        pageImg.src = src;
+        afterFull();
+      };
+      hi.onerror = () => { if (myToken === renderToken) $('loading').classList.remove('show'); };
+      hi.src = src;
+    };
     pageImg.onload = () => {
+      if (myToken !== renderToken) return;
       $('loading').classList.remove('show');
-      if (isMobileView()) preload(spread + 1);
+      startHi();
     };
     pageImg.onerror = () => { $('loading').classList.remove('show'); toast('页面加载失败，请确认 assets 目录完整'); };
-    pageImg.src = src;
+    pageImg.src = previewSrc;
   } else if (pageImg.complete && pageImg.naturalWidth){
     $('loading').classList.remove('show');
-    if (isMobileView()) preload(spread + 1);
+    if (!fullCache.has(p)) afterFull();
   }
   scheduleVector(p, vsrc);
   $('pageInput').value = step + 1;
@@ -678,12 +704,12 @@ function renderPage(animate){
   document.title = `${String(spread).padStart(2,'0')} ${label} · 榆林云集数字化发展研究院电子手册`;
   syncCurrentHighlights();
   applyLayout();
-  if (!isMobileView()){ preload(spread - 1); preload(spread + 1); }
 }
 /* ---------- 3D 立体翻页：双页只翻一侧，单页整页翻 ---------- */
 function setFaceImages(el, spread, side){
   const p = String(spread).padStart(2,'0');
-  const webp = `assets/${baseDir()}/p${p}.webp`, svg = `assets/vector/p${p}.svg`;
+  const webp = fullCache.has(p) ? `assets/${baseDir()}/p${p}.webp` : `assets/preview/p${p}.webp`;
+  const svg = `assets/vector/p${p}.svg`;
   el.classList.toggle('half', side !== 'full');
   el.classList.toggle('half-right', side === 'right');
   const imgs = el.querySelectorAll('img');
@@ -1098,7 +1124,7 @@ document.addEventListener('keydown', e => {
 let lastBaseDir = baseDir();
 window.addEventListener('resize', () => {
   applyLayout();
-  if (baseDir() !== lastBaseDir){ lastBaseDir = baseDir(); renderPage(null); }
+  if (baseDir() !== lastBaseDir){ lastBaseDir = baseDir(); fullCache.clear(); renderPage(null); }
 });
 
 /* ================= 启动 ================= */
