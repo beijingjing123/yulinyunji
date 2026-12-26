@@ -640,7 +640,12 @@ function scheduleVector(p, vsrc){
     vectorImg.src = vsrc;
     if (vectorImg.complete && vectorImg.naturalWidth) markVec();
   } else if (isMobileView()){
-    vecTimer = setTimeout(load, 2200);
+    const start = () => {
+      if (String(currentSpread()).padStart(2,'0') !== p) return;
+      if (fullCache.has(p)) load();
+      else vecTimer = setTimeout(start, 500);
+    };
+    vecTimer = setTimeout(start, 1200);
   } else if (window.requestIdleCallback){
     requestIdleCallback(load, {timeout:1600});
   } else {
