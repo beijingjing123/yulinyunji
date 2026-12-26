@@ -625,13 +625,13 @@ function scheduleVector(p, vsrc){
   pageWindow.classList.remove('vec-ready');
   if (!shouldLoadVector()) return;
   const markVec = () => {
-    if (vectorImg.getAttribute('src') !== vsrc) return;
+    if (vectorImg.getAttribute('src') !== vsrc || !shouldLoadVector()) return;
     vectorCache.add(p);
     vectorImg.classList.add('ready');
     pageWindow.classList.add('vec-ready');
   };
   const load = () => {
-    if (String(currentSpread()).padStart(2,'0') !== p) return;
+    if (String(currentSpread()).padStart(2,'0') !== p || !shouldLoadVector()) return;
     vectorImg.onload = markVec;
     vectorImg.src = vsrc;
     if (vectorImg.complete && vectorImg.naturalWidth) markVec();
