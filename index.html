@@ -558,6 +558,7 @@ function applyLayout(){
   $('btnFit').classList.toggle('active', zoom <= 1.005);
   $('zoomHint').innerHTML = `矢量超清 <b>文字转路径</b> · ${Math.round(zoom * 100)}% 实时渲染`;
   positionNavZones();
+  syncVectorForZoom();
 }
 // 翻页键紧贴纸张页面左右两侧外侧，随书页宽高与窗口变化自动贴合
 function positionNavZones(){
@@ -589,19 +590,37 @@ function setZoom(z, cx, cy){
 function resetPan(){ panX = panY = 0; applyLayout(); }
 
 /* ================= 页面渲染 ================= */
-// 加载策略：先秒开 3072px(186 PPI) 轻量底图，矢量层空闲后渐进叠加，避免移动端长时间转圈
+// 加载策略：先秒开 3072px(186 PPI) 轻量底图；桌面端矢量层空闲渐进叠加，
+// 手机端默认只加载底图，放大精读时才按需取矢量层，避免慢网长时间转圈
 const vectorCache = new Set();
 let vecTimer = null;
+let vectorActive = false;
+function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches; }
+function shouldLoadVector(){ return !isMobileView() || zoom > 1.05; }
+function syncVectorForZoom(){
+  const want = shouldLoadVector();
+  if (want === vectorActive) return;
+  vectorActive = want;
+  const p = String(currentSpread()).padStart(2,'0');
+  if (want) scheduleVector(p, `assets/vector/p${p}.svg`);
+  else {
+    clearTimeout(vecTimer);
+    vectorImg.classList.remove('ready');
+    pageWindow.classList.remove('vec-ready');
+  }
+}
 function preload(n){
   if (n < 1 || n > N) return;
   const p = String(n).padStart(2,'0');
   const run = () => { const im = new Image(); im.src = `assets/fast/p${p}.webp`; };
-  if (window.requestIdleCallback) requestIdleCallback(run, {timeout:1500}); else setTimeout(run, 350);
+  if (window.requestIdleCallback) requestIdleCallback(run, {timeout:isMobileView() ? 4000 : 1500});
+  else setTimeout(run, isMobileView() ? 1000 : 350);
 }
 function scheduleVector(p, vsrc){
   clearTimeout(vecTimer);
   vectorImg.classList.remove('ready');
   pageWindow.classList.remove('vec-ready');
+  if (!shouldLoadVector()) return;
   const markVec = () => {
     if (vectorImg.getAttribute('src') !== vsrc) return;
     vectorCache.add(p);
@@ -654,7 +673,8 @@ function renderPage(animate){
   document.title = `${String(spread).padStart(2,'0')} ${label} · 榆林云集数字化发展研究院电子手册`;
   syncCurrentHighlights();
   applyLayout();
-  preload(spread - 1); preload(spread + 1);
+  if (isMobileView()) preload(spread + 1);
+  else { preload(spread - 1); preload(spread + 1); }
 }
 /* ---------- 3D 立体翻页：双页只翻一侧，单页整页翻 ---------- */
 function setFaceImages(el, spread, side){
@@ -1084,6 +1104,7 @@ if (urlPage >= 1 && urlPage <= N){
   if (s >= 0) step = s;
 }
 zoom = 1;
+vectorActive = shouldLoadVector();
 renderPage(null);
 </script>
 </body>
