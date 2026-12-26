@@ -90,7 +90,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
       transparent calc(50% + 5.5%)),
     linear-gradient(90deg,rgba(0,0,0,.07),transparent 5%,transparent 95%,rgba(0,0,0,.07))}
 .page-img{display:block;height:100%;width:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none}
-.vector-img{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .12s linear;filter:contrast(1.22) saturate(1.05)}
+.vector-img{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .12s linear;filter:contrast(1.28) saturate(1.06)}
 .vector-img.ready{opacity:1}
 /* 矢量层就绪后隐藏位图底图：避免 3D 翻页时双层叠加产生重影 */
 .vec-ready > .page-img:not(.vector-img){visibility:hidden}
@@ -590,8 +590,8 @@ function setZoom(z, cx, cy){
 function resetPan(){ panX = panY = 0; applyLayout(); }
 
 /* ================= 页面渲染 ================= */
-// 加载策略：手机先秒开 1600px 专用底图（约 86KB/页），桌面先开 3072px(186 PPI) 底图；
-// 桌面矢量层空闲渐进叠加，手机默认不下载矢量，放大精读时才按需加载，避免慢网转圈
+// 加载策略：820px 预览图秒开 → 手机 2000px / 桌面 3072px 底图无缝替换 →
+// 矢量文字描边层延后空闲叠加（不阻塞显示，切页即取消），兼顾清晰度与加载速度
 const vectorCache = new Set();
 const fullCache = new Set();
 let renderToken = 0;
@@ -599,16 +599,15 @@ let vecTimer = null;
 let vectorActive = false;
 function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches; }
 function baseDir(){ return isMobileView() ? 'mobile' : 'fast'; }
-function shouldLoadVector(){ return !isMobileView() || zoom > 1.05; }
+function shouldLoadVector(){ return true; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
   if (want === vectorActive) return;
   vectorActive = want;
-  const p = String(currentSpread()).padStart(2,'0');
-  if (want) scheduleVector(p, `assets/vector/p${p}.svg`);
-  else {
+  if (!want){
     clearTimeout(vecTimer);
     vectorImg.classList.remove('ready');
+    vectorImg.removeAttribute('src');
     pageWindow.classList.remove('vec-ready');
   }
 }
@@ -622,24 +621,26 @@ function preload(n){
 function scheduleVector(p, vsrc){
   clearTimeout(vecTimer);
   vectorImg.classList.remove('ready');
+  vectorImg.removeAttribute('src');
   pageWindow.classList.remove('vec-ready');
-  if (!shouldLoadVector()) return;
   const markVec = () => {
-    if (vectorImg.getAttribute('src') !== vsrc || !shouldLoadVector()) return;
+    if (vectorImg.getAttribute('src') !== vsrc || String(currentSpread()).padStart(2,'0') !== p) return;
     vectorCache.add(p);
     vectorImg.classList.add('ready');
     pageWindow.classList.add('vec-ready');
   };
   const load = () => {
-    if (String(currentSpread()).padStart(2,'0') !== p || !shouldLoadVector()) return;
+    if (String(currentSpread()).padStart(2,'0') !== p) return;
     vectorImg.onload = markVec;
     vectorImg.src = vsrc;
     if (vectorImg.complete && vectorImg.naturalWidth) markVec();
   };
   if (vectorCache.has(p)){
-    if (vectorImg.getAttribute('src') !== vsrc) vectorImg.src = vsrc;
+    vectorImg.onload = markVec;
+    vectorImg.src = vsrc;
     if (vectorImg.complete && vectorImg.naturalWidth) markVec();
-    else vectorImg.onload = markVec;
+  } else if (isMobileView()){
+    vecTimer = setTimeout(load, 2200);
   } else if (window.requestIdleCallback){
     requestIdleCallback(load, {timeout:1600});
   } else {
@@ -717,7 +718,7 @@ function setFaceImages(el, spread, side){
   if (base.getAttribute('src') !== webp) base.src = webp;
   vec.classList.remove('ready');
   el.classList.remove('vec-ready');
-  // 翻页纸张不阻塞下载 SVG：仅复用已缓存的矢量，否则先显示 186 PPI 轻量底图
+  // 翻页纸张不阻塞下载 SVG：仅复用已缓存的矢量，否则先显示高清底图
   if (vectorCache.has(p)){
     const mark = () => { vec.classList.add('ready'); el.classList.add('vec-ready'); };
     vec.onload = mark;
