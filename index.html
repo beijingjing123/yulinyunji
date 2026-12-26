@@ -589,16 +589,45 @@ function setZoom(z, cx, cy){
 function resetPan(){ panX = panY = 0; applyLayout(); }
 
 /* ================= 页面渲染 ================= */
+// 加载策略：先秒开 3072px(186 PPI) 轻量底图，矢量层空闲后渐进叠加，避免移动端长时间转圈
+const vectorCache = new Set();
+let vecTimer = null;
 function preload(n){
   if (n < 1 || n > N) return;
   const p = String(n).padStart(2,'0');
-  const im = new Image(); im.src = `assets/pages/p${p}.webp`;
-  const sv = new Image(); sv.src = `assets/vector/p${p}.svg`;
+  const run = () => { const im = new Image(); im.src = `assets/fast/p${p}.webp`; };
+  if (window.requestIdleCallback) requestIdleCallback(run, {timeout:1500}); else setTimeout(run, 350);
+}
+function scheduleVector(p, vsrc){
+  clearTimeout(vecTimer);
+  vectorImg.classList.remove('ready');
+  pageWindow.classList.remove('vec-ready');
+  const markVec = () => {
+    if (vectorImg.getAttribute('src') !== vsrc) return;
+    vectorCache.add(p);
+    vectorImg.classList.add('ready');
+    pageWindow.classList.add('vec-ready');
+  };
+  const load = () => {
+    if (String(currentSpread()).padStart(2,'0') !== p) return;
+    vectorImg.onload = markVec;
+    vectorImg.src = vsrc;
+    if (vectorImg.complete && vectorImg.naturalWidth) markVec();
+  };
+  if (vectorCache.has(p)){
+    if (vectorImg.getAttribute('src') !== vsrc) vectorImg.src = vsrc;
+    if (vectorImg.complete && vectorImg.naturalWidth) markVec();
+    else vectorImg.onload = markVec;
+  } else if (window.requestIdleCallback){
+    requestIdleCallback(load, {timeout:1600});
+  } else {
+    vecTimer = setTimeout(load, 420);
+  }
 }
 function renderPage(animate){
   const spread = currentSpread(), side = currentSide();
   const p = String(spread).padStart(2,'0');
-  const src = `assets/pages/p${p}.webp`;
+  const src = `assets/fast/p${p}.webp`;
   const vsrc = `assets/vector/p${p}.svg`;
   pageWindow.classList.toggle('half', side !== 'full');
   pageWindow.classList.toggle('half-right', side === 'right');
@@ -608,21 +637,10 @@ function renderPage(animate){
     pageImg.onload = () => $('loading').classList.remove('show');
     pageImg.onerror = () => { $('loading').classList.remove('show'); toast('页面加载失败，请确认 assets 目录完整'); };
     pageImg.src = src;
+  } else if (pageImg.complete && pageImg.naturalWidth){
+    $('loading').classList.remove('show');
   }
-  // 纯矢量层：按屏幕像素实时光栅化，彻底消除小字发糊
-  vectorImg.classList.remove('ready');
-  pageWindow.classList.remove('vec-ready');
-  const markVec = () => {
-    if (vectorImg.getAttribute('src') !== vsrc) return;
-    vectorImg.classList.add('ready');
-    pageWindow.classList.add('vec-ready');
-  };
-  if (vectorImg.getAttribute('src') !== vsrc){
-    vectorImg.onload = markVec;
-    vectorImg.src = vsrc;
-  } else if (vectorImg.complete && vectorImg.naturalWidth){
-    markVec();
-  }
+  scheduleVector(p, vsrc);
   $('pageInput').value = step + 1;
   $('pageInput').max = totalSteps();
   $('pageTotal').textContent = `/ ${totalSteps()}`;
@@ -641,7 +659,7 @@ function renderPage(animate){
 /* ---------- 3D 立体翻页：双页只翻一侧，单页整页翻 ---------- */
 function setFaceImages(el, spread, side){
   const p = String(spread).padStart(2,'0');
-  const webp = `assets/pages/p${p}.webp`, svg = `assets/vector/p${p}.svg`;
+  const webp = `assets/fast/p${p}.webp`, svg = `assets/vector/p${p}.svg`;
   el.classList.toggle('half', side !== 'full');
   el.classList.toggle('half-right', side === 'right');
   const imgs = el.querySelectorAll('img');
@@ -649,10 +667,16 @@ function setFaceImages(el, spread, side){
   if (base.getAttribute('src') !== webp) base.src = webp;
   vec.classList.remove('ready');
   el.classList.remove('vec-ready');
-  const mark = () => { vec.classList.add('ready'); el.classList.add('vec-ready'); };
-  vec.onload = mark;
-  vec.src = svg;
-  if (vec.complete && vec.naturalWidth) mark();
+  // 翻页纸张不阻塞下载 SVG：仅复用已缓存的矢量，否则先显示 186 PPI 轻量底图
+  if (vectorCache.has(p)){
+    const mark = () => { vec.classList.add('ready'); el.classList.add('vec-ready'); };
+    vec.onload = mark;
+    vec.src = svg;
+    if (vec.complete && vec.naturalWidth) mark();
+  } else {
+    vec.onload = null;
+    vec.removeAttribute('src');
+  }
 }
 let manualFlip = null;
 function cleanupFlip(){
