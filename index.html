@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>榆林云集数字化发展研究院 · 高质量发展工作指南电子手册</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="榆林云集数字化发展研究院高质量发展工作指南电子手册，35页超高清跨页阅读，支持目录、缩略图、检索、缩放与全屏。">
+<meta name="description" content="榆林云集数字化发展研究院高质量发展工作指南电子手册，38页超高清跨页阅读，含研究院资质证书，支持目录、缩略图、检索、缩放与全屏。">
 <style>
 :root{
   --brand:#00693e;
@@ -346,7 +346,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
       <button class="tbtn" data-panel="help" title="使用帮助">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg><span>帮助</span>
       </button>
-      <a class="tbtn primary" href="assets/原版矢量画册.pdf" download="榆林云集数字化发展研究院高质量发展工作指南.pdf" title="下载原版矢量PDF">
+      <a class="tbtn primary" href="assets/原版矢量画册.pdf" download="榆林云集数字化发展研究院高质量发展工作指南（含资质证书）.pdf" title="下载原版矢量PDF（含资质证书）">
         <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span>原版PDF</span>
       </a>
     </div>
@@ -424,7 +424,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
           <input id="searchInput" type="search" placeholder="输入章节、制度或关键词…" autocomplete="off">
           <button id="searchBtn">搜索</button>
         </div>
-        <div class="search-summary" id="searchSummary">可检索 35 页标题、章节与核心关键词</div>
+        <div class="search-summary" id="searchSummary">可检索 38 页标题、章节与核心关键词</div>
         <div id="searchResults"></div>
       </div>
       <div class="panel-view" id="view-help">
@@ -457,7 +457,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
     <span class="sep"></span>
     <button class="bbtn" id="btnFirst" title="第一页"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5l-9 7 9 7V5z"/></svg></button>
     <button class="bbtn" id="btnPrev" title="上一页"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-    <div class="page-box"><input id="pageInput" type="number" min="1" max="35" value="1" aria-label="页码"><span id="pageTotal">/ 35</span></div>
+    <div class="page-box"><input id="pageInput" type="number" min="1" max="38" value="1" aria-label="页码"><span id="pageTotal">/ 38</span></div>
     <button class="bbtn" id="btnNext" title="下一页"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
     <button class="bbtn" id="btnLast" title="最后一页"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l9 7-9 7V5z"/></svg></button>
     <span class="sep"></span>
@@ -514,7 +514,10 @@ const PAGES = [
   {t:'分类应急处置专项预案 · 09 附则', k:'分类应急处置专项预案 舆情负面 财务风险 合作纠纷 安全事件 附则'},
   {t:'指南修订、审议、备案流程 · 生效说明与解释权', k:'指南修订 审议 备案流程 修订原则 生效说明 解释权 效力层级'},
   {t:'配套附件与表单模板（附件一至四）', k:'配套附件 表单模板 用印审批单 科研项目立项申请表 对外合作合规尽调表 重大事项报备表'},
-  {t:'配套附件与表单模板（附件五至六）', k:'附件五 问题整改销号通知单 附件六 年度绩效考核简表'}
+  {t:'配套附件与表单模板（附件五至六）', k:'附件五 问题整改销号通知单 附件六 年度绩效考核简表'},
+  {t:'10 研究院资质证书 · 民办非企业单位登记证书', k:'研究院资质证书 民办非企业单位登记证书 法人登记证书 统一社会信用代码 榆林市数据局'},
+  {t:'研究院资质证书 · 发明专利证书与专利登记簿副本', k:'发明专利证书 专利登记簿副本 国家知识产权局 专利号 专利权人'},
+  {t:'研究院资质证书 · 战略合作协议与营业执照', k:'战略合作协议 营业执照 华税税务师事务所 统一社会信用代码 经营范围'}
 ];
 const CHAPTERS = [
   {num:'01',title:'设立批复与证照文件',page:4,items:[
@@ -543,7 +546,9 @@ const CHAPTERS = [
     ['年度绩效综合考评体系',30],['常态化合规自查清单',31],['突发事件应急处置预案',31],
     ['分类应急处置专项预案',32]]},
   {num:'09',title:'附则',page:32,items:[
-    ['指南修订、审议、备案流程',33],['生效说明与解释权',33],['配套附件与表单模板',34]]}
+    ['指南修订、审议、备案流程',33],['生效说明与解释权',33],['配套附件与表单模板',34]]},
+  {num:'10',title:'研究院资质证书',page:36,items:[
+    ['民办非企业单位登记证书',36],['发明专利证书与专利登记簿副本',37],['战略合作协议与营业执照',38]]}
 ];
 
 /* ================= 状态 ================= */
@@ -561,7 +566,7 @@ let activePanel = null;
 const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('canvas'), pageWindow = $('pageWindow'), pageImg = $('pageImg'), vectorImg = $('vectorImg');
 
-// 默认排版：封面单页 → 第 2~35 跨页双页 → 封底单页
+// 默认排版：封面单页 → 第 2~38 跨页双页 → 封底单页
 const READ_ORDER = (() => {
   const a = [{s:1, d:'right'}];
   for (let sp = 2; sp <= N; sp++) a.push({s:sp, d:'full'});
@@ -1010,7 +1015,7 @@ function hl(text, q){
 function doSearch(){
   const q = $('searchInput').value.trim();
   const out = $('searchResults');
-  if (!q){ out.innerHTML = ''; $('searchSummary').textContent = '可检索 35 页标题、章节与核心关键词'; return; }
+  if (!q){ out.innerHTML = ''; $('searchSummary').textContent = `可检索 ${N} 页标题、章节与核心关键词`; return; }
   const hits = [];
   PAGES.forEach((p, i) => {
     const hay = p.t + ' ' + p.k;
