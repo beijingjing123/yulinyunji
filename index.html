@@ -373,7 +373,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
       <div class="panel-view" id="view-help">
         <div class="help-block">
           <h3>超高清显示说明</h3>
-          <p class="help-note">本手册<strong>高度始终适应屏幕大小</strong>：封面完整显示左右两半跨页，其余内页为双页跨页，切换「单页」可逐页精读，整页一屏显示；切换「双页 / 单页」及调整窗口时均自动保持高度适配。整页显示采用<strong>3× 超采样 + 轻度锐化的高清显示层</strong>，小字笔画利落不发虚；需要看细节时点击「精读」或「+」可临时放大并自动切换<strong>纯矢量实时渲染</strong>（文字转路径的 SVG，放大多少倍都不发糊、无锯齿、无重采样灰边），点「全页」即恢复高度适应；亦保留 5K（5120 × 3475，约 310 PPI）无损底图与原版矢量 PDF。</p>
+          <p class="help-note">本手册<strong>高度始终适应屏幕大小</strong>：桌面端封面与封底为单页、其余内页为双页跨页，手机端默认全单页逐页阅读，整页一屏显示；切换「双页 / 单页」及调整窗口时均自动保持高度适配。整页显示采用<strong>3× 超采样 + 轻度锐化的高清显示层</strong>，小字笔画利落不发虚；需要看细节时点击「精读」或「+」可临时放大并自动切换<strong>纯矢量实时渲染</strong>（文字转路径的 SVG，放大多少倍都不发糊、无锯齿、无重采样灰边），点「全页」即恢复高度适应；亦保留 5K（5120 × 3475，约 310 PPI）无损底图与原版矢量 PDF。</p>
         </div>
         <div class="help-block">
           <h3>快捷键</h3>
@@ -492,7 +492,7 @@ const CHAPTERS = [
 /* ================= 状态 ================= */
 const N = PAGES.length;
 let step = 0;               // 当前阅读序列索引
-let halfMode = false;       // false=全跨页双页排版；true=全单页精读（封面整跨页，其余逐页）
+let halfMode = false;       // false=默认混合排版（封面/封底单页，其余双页）；true=全单页精读
 let zoom = 1;               // 1 = 高度适应屏幕；>1 = 放大精读
 let panX = 0, panY = 0;
 let fitW = 0, fitH = 0;
@@ -504,16 +504,18 @@ let activePanel = null;
 const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('canvas'), pageWindow = $('pageWindow'), pageImg = $('pageImg'), vectorImg = $('vectorImg');
 
-// 默认排版：封面整跨页（左右两半完整显示）→ 第 2~35 跨页双页
+// 默认排版：封面单页 → 第 2~35 跨页双页 → 封底单页
 const READ_ORDER = (() => {
-  const a = [{s:1, d:'full'}];
+  const a = [{s:1, d:'right'}];
   for (let sp = 2; sp <= N; sp++) a.push({s:sp, d:'full'});
+  a.push({s:1, d:'left'});
   return a;
 })();
-// 全单页精读顺序：封面整跨页 → 第 2~35 内页逐页精读
+// 全单页精读顺序：封面 → 全部内页逐页 → 封底
 const HALF_ORDER = (() => {
-  const a = [{s:1, d:'full'}];
+  const a = [{s:1, d:'right'}];
   for (let sp = 2; sp <= N; sp++) a.push({s:sp, d:'left'}, {s:sp, d:'right'});
+  a.push({s:1, d:'left'});
   return a;
 })();
 function order(){ return halfMode ? HALF_ORDER : READ_ORDER; }
@@ -718,7 +720,9 @@ function renderPage(animate){
   $('btnPrev').disabled = step === 0;
   $('btnNext').disabled = step >= totalSteps() - 1;
   $('btnLast').disabled = step >= totalSteps() - 1;
-  const label = side === 'full' ? PAGES[spread-1].t : `${PAGES[spread-1].t} · ${side==='left'?'左页':'右页'}`;
+  const label = step === 0 ? '封面 · 榆林云集数字化发展研究院'
+    : step === totalSteps() - 1 ? '封底 · 赋能能源数字转型 构筑塞上科创未来'
+    : (side === 'full' ? PAGES[spread-1].t : `${PAGES[spread-1].t} · ${side==='left'?'左页':'右页'}`);
   document.title = `${String(spread).padStart(2,'0')} ${label} · 榆林云集数字化发展研究院电子手册`;
   syncCurrentHighlights();
   applyLayout();
@@ -869,7 +873,7 @@ function goToStep(target, animate){
 }
 function goToPage(page, side){
   const p = Math.max(1, Math.min(N, page));
-  const targetSide = p === 1 ? 'full' : (halfMode ? 'left' : 'full');
+  const targetSide = p === 1 ? 'right' : (halfMode ? 'left' : 'full');
   const s = stepFor(p, targetSide);
   goToStep(s >= 0 ? s : 0, true);
 }
@@ -1016,7 +1020,7 @@ $('btnMode').addEventListener('click', () => {
   zoom = 1; resetReadingPan();
   $('btnRead').classList.remove('active');
   renderPage(null);
-  toast(halfMode ? '已切换为全单页阅读（封面整跨页）' : '已切换为双页排版（封面完整跨页）');
+  toast(halfMode ? '已切换为全单页阅读' : '已切换为双页排版（封面/封底单页）');
 });
 $('btnRead').addEventListener('click', () => {
   const sp = currentSpread(), side = currentSide();
@@ -1160,8 +1164,8 @@ if (isMobileView()){
 const urlPage = parseInt(new URLSearchParams(location.search).get('p'), 10);
 if (urlPage >= 1 && urlPage <= N){
   const s = halfMode
-    ? stepFor(urlPage, urlPage === 1 ? 'full' : 'left')
-    : stepFor(urlPage, 'full');
+    ? stepFor(urlPage, urlPage === 1 ? 'right' : 'left')
+    : stepFor(urlPage, urlPage === 1 ? 'right' : 'full');
   if (s >= 0) step = s;
 }
 zoom = 1;
