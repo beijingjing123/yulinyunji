@@ -373,7 +373,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
       <div class="panel-view" id="view-help">
         <div class="help-block">
           <h3>超高清显示说明</h3>
-          <p class="help-note">本手册<strong>高度始终适应屏幕大小</strong>：桌面端封面与封底为单页、其余内页为双页跨页，手机端默认全单页逐页阅读，整页一屏显示；切换「双页 / 单页」及调整窗口时均自动保持高度适配。整页显示采用<strong>3× 超采样 + 轻度锐化的高清显示层</strong>，小字笔画利落不发虚；需要看细节时点击「精读」或「+」可临时放大并自动切换<strong>纯矢量实时渲染</strong>（文字转路径的 SVG，放大多少倍都不发糊、无锯齿、无重采样灰边），点「全页」即恢复高度适应；亦保留 5K（5120 × 3475，约 310 PPI）无损底图与原版矢量 PDF。</p>
+          <p class="help-note">本手册<strong>高度始终适应屏幕大小</strong>：桌面端封面与封底为单页、其余内页为双页跨页，手机端默认全单页逐页阅读，整页一屏显示；切换「双页 / 单页」及调整窗口时均自动保持高度适配。默认采用<strong>纯矢量实时渲染</strong>（文字转路径的 SVG，无重采样、无锐化光晕，小字笔画清晰不失真，放大多少倍都不发糊、无锯齿）；矢量加载前先以<strong>3× 超采样无锐化高清层</strong>秒开占位，加载完成即自动切换为矢量。需要看细节时点击「精读」或「+」可临时放大，点「全页」即恢复高度适应；亦保留 5K（5120 × 3475，约 310 PPI）无损底图与原版矢量 PDF。</p>
         </div>
         <div class="help-block">
           <h3>快捷键</h3>
@@ -561,9 +561,7 @@ function applyLayout(){
   $('zoomLabel').textContent = zoom <= 1.005 ? '适应' : (Math.abs(zoom - nativeZoom()) < .03 ? '原图' : pct + '%');
   $('btnNative').classList.toggle('active', Math.abs(zoom - nativeZoom()) < .03);
   $('btnFit').classList.toggle('active', zoom <= 1.005);
-  $('zoomHint').innerHTML = zoom <= 1.05
-    ? `超采样锐化 <b>整页适配</b> · 放大即矢量`
-    : `矢量超清 <b>文字转路径</b> · ${Math.round(zoom * 100)}% 实时渲染`;
+  $('zoomHint').innerHTML = `纯矢量 <b>文字转路径</b> · ${Math.round(zoom * 100)}% 实时渲染不失真`;
   positionNavZones();
   syncVectorForZoom();
 }
@@ -613,9 +611,9 @@ let renderToken = 0;
 let vecTimer = null;
 let vectorActive = false;
 function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches; }
-// 整页高度适配时用 3× 超采样 + USM 锐化的显示层（小字更利落）；放大时切换纯矢量实时渲染
+// 默认以纯矢量 SVG 实时渲染（无重采样、无锐化光晕）；无 USM 的高清层仅作秒开占位
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
-function shouldLoadVector(){ return zoom > 1.05; }
+function shouldLoadVector(){ return true; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
   if (want === vectorActive) return;
@@ -633,12 +631,20 @@ function syncVectorForZoom(){
 function preload(n){
   if (n < 1 || n > N) return;
   const p = String(n).padStart(2,'0');
-  const run = () => { const im = new Image(); im.onload = () => fullCache.add(p); im.src = `assets/${baseDir()}/p${p}.webp`; };
+  const run = () => {
+    const im = new Image();
+    im.onload = () => {
+      fullCache.add(p);
+      const v = new Image();
+      v.onload = () => vectorCache.add(p);
+      v.src = `assets/vector/p${p}.svg`;
+    };
+    im.src = `assets/${baseDir()}/p${p}.webp`;
+  };
   if (window.requestIdleCallback) requestIdleCallback(run, {timeout:isMobileView() ? 4000 : 1500});
   else setTimeout(run, isMobileView() ? 1000 : 350);
 }
 function scheduleVector(p, vsrc){
-  if (!vectorActive) return;
   clearTimeout(vecTimer);
   vectorImg.classList.remove('ready');
   vectorImg.removeAttribute('src');
@@ -659,13 +665,7 @@ function scheduleVector(p, vsrc){
     vectorImg.onload = markVec;
     vectorImg.src = vsrc;
     if (vectorImg.complete && vectorImg.naturalWidth) markVec();
-  } else if (isMobileView()){
-    vecTimer = setTimeout(load, 450);
-  } else if (window.requestIdleCallback){
-    requestIdleCallback(load, {timeout:1600});
-  } else {
-    vecTimer = setTimeout(load, 420);
-  }
+  } else load();
 }
 function renderPage(animate){
   const spread = currentSpread(), side = currentSide();
@@ -1170,12 +1170,14 @@ if (urlPage >= 1 && urlPage <= N){
 }
 zoom = 1;
 vectorActive = shouldLoadVector();
-// 启动即预取当前首屏高清锐化层，缩短封面白屏/低清预览停留时间
+// 启动即并行预取首屏纯矢量层与高清占位层，缩短封面等待并优先呈现无失真矢量
 (() => {
   const p = String(currentSpread()).padStart(2,'0');
-  const link = document.createElement('link');
-  link.rel = 'preload'; link.as = 'image'; link.href = `assets/${baseDir()}/p${p}.webp`;
-  document.head.appendChild(link);
+  [ `assets/vector/p${p}.svg`, `assets/${baseDir()}/p${p}.webp` ].forEach(href => {
+    const link = document.createElement('link');
+    link.rel = 'preload'; link.as = 'image'; link.href = href;
+    document.head.appendChild(link);
+  });
 })();
 renderPage(null);
 </script>
