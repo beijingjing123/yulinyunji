@@ -326,7 +326,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
   <!-- Top bar -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="assets/logo.webp" alt="榆林云集数字化发展研究院">
+      <img class="brand-logo" src="assets/logo.webp?v=20261228d" alt="榆林云集数字化发展研究院">
       <div class="brand-text">
         <div class="brand-title">榆林云集数字化发展研究院 · 高质量发展工作指南</div>
         <div class="brand-sub">主管单位：榆林市数据局　|　编制单位：榆林云集数字化发展研究院　|　2026年08月</div>
@@ -677,7 +677,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261228c';
+const COVER_VER = '20261228d';
 function asset(path){ return /\/[pt]01\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
