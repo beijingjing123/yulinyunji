@@ -702,11 +702,12 @@ function renderPage(animate){
     };
     pageImg.onload = () => {
       if (myToken !== renderToken) return;
-      $('loading').classList.remove('show');
-      startHi();
+      if (pageImg.getAttribute('src') === previewSrc) $('loading').classList.remove('show');
     };
     pageImg.onerror = () => { $('loading').classList.remove('show'); toast('页面加载失败，请确认 assets 目录完整'); };
     pageImg.src = previewSrc;
+    // 高清锐化层与预览图并行下载，避免串行等待导致封面长时间停在低清预览
+    startHi();
   } else if (pageImg.complete && pageImg.naturalWidth){
     $('loading').classList.remove('show');
     if (!fullCache.has(p)) afterFull();
@@ -1168,6 +1169,13 @@ if (urlPage >= 1 && urlPage <= N){
 }
 zoom = 1;
 vectorActive = shouldLoadVector();
+// 启动即预取当前首屏高清锐化层，缩短封面白屏/低清预览停留时间
+(() => {
+  const p = String(currentSpread()).padStart(2,'0');
+  const link = document.createElement('link');
+  link.rel = 'preload'; link.as = 'image'; link.href = `assets/${baseDir()}/p${p}.webp`;
+  document.head.appendChild(link);
+})();
 renderPage(null);
 </script>
 </body>
