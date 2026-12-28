@@ -373,7 +373,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
       <div class="panel-view" id="view-help">
         <div class="help-block">
           <h3>超高清显示说明</h3>
-          <p class="help-note">本手册默认<strong>按屏幕高度完整适配</strong>：桌面端封面与封底为单页、其余内页为双页跨页，手机端默认全单页逐页阅读，整页一屏显示；底部「双页 / 单页」按钮可随时切换排版。内容采用<strong>纯矢量原生渲染</strong>（文字转路径的 SVG，无低清滤镜合成，按当前屏幕像素与缩放倍率直接光栅化，笔画实而不糊、不粘连），<strong>放大多少倍都不会发糊、无锯齿、无重采样灰边</strong>。阅读小字时点击底部 <strong>「精读」</strong> 可一键放大至大字精读并拖动细读；「+」或 <kbd>Ctrl</kbd>+滚轮可继续放大；亦保留 5K（5120 × 3475，约 310 PPI）无损底图与原版矢量 PDF。</p>
+          <p class="help-note">本手册默认<strong>按屏幕高度完整适配</strong>：桌面端封面与封底为单页、其余内页为双页跨页，手机端默认全单页逐页阅读，整页一屏显示；底部「双页 / 单页」按钮可随时切换排版。整页显示采用<strong>3× 超采样 + 轻度锐化的高清显示层</strong>，小字笔画利落不发虚；点击底部 <strong>「精读」</strong> 或「+」放大后自动切换为<strong>纯矢量实时渲染</strong>（文字转路径的 SVG，放大多少倍都不发糊、无锯齿、无重采样灰边），并支持拖动细读；亦保留 5K（5120 × 3475，约 310 PPI）无损底图与原版矢量 PDF。</p>
         </div>
         <div class="help-block">
           <h3>快捷键</h3>
@@ -561,7 +561,9 @@ function applyLayout(){
   $('zoomLabel').textContent = zoom <= 1.005 ? '适应' : (Math.abs(zoom - nativeZoom()) < .03 ? '原图' : pct + '%');
   $('btnNative').classList.toggle('active', Math.abs(zoom - nativeZoom()) < .03);
   $('btnFit').classList.toggle('active', zoom <= 1.005);
-  $('zoomHint').innerHTML = `矢量超清 <b>文字转路径</b> · ${Math.round(zoom * 100)}% 实时渲染`;
+  $('zoomHint').innerHTML = zoom <= 1.05
+    ? `超采样锐化 <b>整页适配</b> · 放大即矢量`
+    : `矢量超清 <b>文字转路径</b> · ${Math.round(zoom * 100)}% 实时渲染`;
   positionNavZones();
   syncVectorForZoom();
 }
@@ -611,8 +613,9 @@ let renderToken = 0;
 let vecTimer = null;
 let vectorActive = false;
 function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches; }
-function baseDir(){ return isMobileView() ? 'mobile' : 'fast'; }
-function shouldLoadVector(){ return true; }
+// 整页高度适配时用 3× 超采样 + USM 锐化的显示层（小字更利落）；放大时切换纯矢量实时渲染
+function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
+function shouldLoadVector(){ return zoom > 1.05; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
   if (want === vectorActive) return;
@@ -622,6 +625,9 @@ function syncVectorForZoom(){
     vectorImg.classList.remove('ready');
     vectorImg.removeAttribute('src');
     pageWindow.classList.remove('vec-ready');
+  } else {
+    const p = String(currentSpread()).padStart(2,'0');
+    scheduleVector(p, `assets/vector/p${p}.svg`);
   }
 }
 function preload(n){
@@ -632,6 +638,7 @@ function preload(n){
   else setTimeout(run, isMobileView() ? 1000 : 350);
 }
 function scheduleVector(p, vsrc){
+  if (!vectorActive) return;
   clearTimeout(vecTimer);
   vectorImg.classList.remove('ready');
   vectorImg.removeAttribute('src');
@@ -732,7 +739,7 @@ function setFaceImages(el, spread, side){
   vec.classList.remove('ready');
   el.classList.remove('vec-ready');
   // 翻页纸张不阻塞下载 SVG：仅复用已缓存的矢量，否则先显示高清底图
-  if (vectorCache.has(p)){
+  if (vectorActive && vectorCache.has(p)){
     const mark = () => { vec.classList.add('ready'); el.classList.add('vec-ready'); };
     vec.onload = mark;
     vec.src = svg;
