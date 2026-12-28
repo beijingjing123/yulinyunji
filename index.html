@@ -676,6 +676,9 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 // 默认以纯矢量 SVG 实时渲染（无重采样、无锐化光晕）；无 USM 的高清层仅作秒开占位
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
+// 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
+const COVER_VER = '20261228b';
+function asset(path){ return /\/[pt]01\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
   if (want === vectorActive) return;
@@ -687,7 +690,7 @@ function syncVectorForZoom(){
     pageWindow.classList.remove('vec-ready');
   } else {
     const p = String(currentSpread()).padStart(2,'0');
-    scheduleVector(p, `assets/vector/p${p}.svg`);
+    scheduleVector(p, asset(`assets/vector/p${p}.svg`));
   }
 }
 function preload(n){
@@ -699,9 +702,9 @@ function preload(n){
       fullCache.add(p);
       const v = new Image();
       v.onload = () => vectorCache.add(p);
-      v.src = `assets/vector/p${p}.svg`;
+      v.src = asset(`assets/vector/p${p}.svg`);
     };
-    im.src = `assets/${baseDir()}/p${p}.webp`;
+    im.src = asset(`assets/${baseDir()}/p${p}.webp`);
   };
   if (window.requestIdleCallback) requestIdleCallback(run, {timeout:isMobileView() ? 4000 : 1500});
   else setTimeout(run, isMobileView() ? 1000 : 350);
@@ -732,9 +735,9 @@ function scheduleVector(p, vsrc){
 function renderPage(animate){
   const spread = currentSpread(), side = currentSide();
   const p = String(spread).padStart(2,'0');
-  const src = `assets/${baseDir()}/p${p}.webp`;
-  const previewSrc = `assets/preview/p${p}.webp`;
-  const vsrc = `assets/vector/p${p}.svg`;
+  const src = asset(`assets/${baseDir()}/p${p}.webp`);
+  const previewSrc = asset(`assets/preview/p${p}.webp`);
+  const vsrc = asset(`assets/vector/p${p}.svg`);
   const myToken = ++renderToken;
   const afterFull = () => {
     fullCache.add(p);
@@ -792,8 +795,8 @@ function renderPage(animate){
 /* ---------- 3D 立体翻页：双页只翻一侧，单页整页翻 ---------- */
 function setFaceImages(el, spread, side){
   const p = String(spread).padStart(2,'0');
-  const webp = fullCache.has(p) ? `assets/${baseDir()}/p${p}.webp` : `assets/preview/p${p}.webp`;
-  const svg = `assets/vector/p${p}.svg`;
+  const webp = asset(fullCache.has(p) ? `assets/${baseDir()}/p${p}.webp` : `assets/preview/p${p}.webp`);
+  const svg = asset(`assets/vector/p${p}.svg`);
   el.classList.toggle('half', side !== 'full');
   el.classList.toggle('half-right', side === 'right');
   const imgs = el.querySelectorAll('img');
@@ -990,7 +993,7 @@ function buildTOC(){
 function buildThumbs(){
   $('thumbGrid').innerHTML = PAGES.map((p, i) => `
     <button class="thumb-card" data-goto="${i+1}">
-      <img src="assets/thumbs/t${String(i+1).padStart(2,'0')}.webp" alt="第${i+1}页" loading="lazy">
+      <img src="${asset(`assets/thumbs/t${String(i+1).padStart(2,'0')}.webp`)}" alt="第${i+1}页" loading="lazy">
       <div class="thumb-meta"><span class="thumb-n">${String(i+1).padStart(2,'0')}</span><span class="thumb-t">${p.t}</span></div>
     </button>`).join('');
   $('thumbGrid').addEventListener('click', e => {
@@ -1235,7 +1238,7 @@ vectorActive = shouldLoadVector();
 // 启动即并行预取首屏纯矢量层与高清占位层，缩短封面等待并优先呈现无失真矢量
 (() => {
   const p = String(currentSpread()).padStart(2,'0');
-  [ `assets/vector/p${p}.svg`, `assets/${baseDir()}/p${p}.webp` ].forEach(href => {
+  [ asset(`assets/vector/p${p}.svg`), asset(`assets/${baseDir()}/p${p}.webp`) ].forEach(href => {
     const link = document.createElement('link');
     link.rel = 'preload'; link.as = 'image'; link.href = href;
     document.head.appendChild(link);
