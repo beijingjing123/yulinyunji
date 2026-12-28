@@ -373,7 +373,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
       <div class="panel-view" id="view-help">
         <div class="help-block">
           <h3>超高清显示说明</h3>
-          <p class="help-note">本手册默认<strong>按可读字号放大</strong>：桌面端封面与封底为单页、其余内页为双页跨页，手机端默认全单页逐页阅读，打开即达清晰可读字号，可拖动查看页面其余部分；点「全页」可切回整页高度适配（采用 3× 超采样 + 轻度锐化的高清显示层）。默认放大显示<strong>纯矢量实时渲染</strong>（文字转路径的 SVG，放大多少倍都不发糊、无锯齿、无重采样灰边）；「+」或 <kbd>Ctrl</kbd>+滚轮可继续放大，「精读」切换单页大字阅读；亦保留 5K（5120 × 3475，约 310 PPI）无损底图与原版矢量 PDF。</p>
+          <p class="help-note">本手册<strong>高度始终适应屏幕大小</strong>：桌面端封面与封底为单页、其余内页为双页跨页，手机端默认全单页逐页阅读，整页一屏显示；切换「双页 / 单页」及调整窗口时均自动保持高度适配。整页显示采用<strong>3× 超采样 + 轻度锐化的高清显示层</strong>，小字笔画利落不发虚；需要看细节时点击「精读」或「+」可临时放大并自动切换<strong>纯矢量实时渲染</strong>（文字转路径的 SVG，放大多少倍都不发糊、无锯齿、无重采样灰边），点「全页」即恢复高度适应；亦保留 5K（5120 × 3475，约 310 PPI）无损底图与原版矢量 PDF。</p>
         </div>
         <div class="help-block">
           <h3>快捷键</h3>
@@ -1017,7 +1017,7 @@ $('btnMode').addEventListener('click', () => {
   $('modeText').textContent = halfMode ? '单页' : '双页';
   $('btnMode').classList.toggle('active', halfMode);
   step = locateStep(sp, side);
-  zoom = readZoom(); resetReadingPan();
+  zoom = 1; resetReadingPan();
   $('btnRead').classList.remove('active');
   renderPage(null);
   toast(halfMode ? '已切换为全单页阅读' : '已切换为双页排版（封面/封底单页）');
@@ -1029,7 +1029,7 @@ $('btnRead').addEventListener('click', () => {
     $('modeText').textContent = '双页';
     $('btnMode').classList.remove('active');
     step = locateStep(sp, side);
-    zoom = readZoom(); resetReadingPan();
+    zoom = 1; resetReadingPan();
     $('btnRead').classList.remove('active');
     renderPage(null);
     toast('已返回双页排版');
@@ -1145,6 +1145,7 @@ document.addEventListener('keydown', e => {
 });
 let lastBaseDir = baseDir();
 window.addEventListener('resize', () => {
+  zoom = 1; panX = panY = 0;
   applyLayout();
   if (baseDir() !== lastBaseDir){ lastBaseDir = baseDir(); fullCache.clear(); renderPage(null); }
 });
@@ -1167,9 +1168,7 @@ if (urlPage >= 1 && urlPage <= N){
     : stepFor(urlPage, urlPage === 1 ? 'right' : 'full');
   if (s >= 0) step = s;
 }
-calcFit();
-zoom = readZoom();
-resetReadingPan();
+zoom = 1;
 vectorActive = shouldLoadVector();
 // 启动即预取当前首屏高清锐化层，缩短封面白屏/低清预览停留时间
 (() => {
