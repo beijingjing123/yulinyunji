@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>榆林云集数字化发展研究院 · 高质量发展工作指南电子手册</title>
 <link rel="icon" href="data:,">
@@ -479,7 +480,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
 /* ================= 手册数据（以原版 PDF 内容为准） ================= */
 const IMG_W = 5120, IMG_H = 3475;
 const FULL_AR = 5120 / 3475;
-const PAGES = [
+const PAGES_RAW = [
   {t:'封面 · 榆林云集数字化发展研究院', k:'封面 榆林云集数字化发展研究院 高质量发展工作指南 榆林市数据局 刘厚德 2026'},
   {t:'前言 Preface · 适用范围', k:'前言 适用范围 编制目的 榆林云集数字化发展研究院 高质量发展工作指南'},
   {t:'目录 CONTENTS', k:'目录 contents 九大板块 设立批复 上位政策 机构概况 发展规划 管理制度 智库文化 重点项目 考核评价 附则'},
@@ -519,6 +520,10 @@ const PAGES = [
   {t:'研究院资质证书 · 发明专利证书与专利登记簿副本', k:'发明专利证书 专利登记簿副本 国家知识产权局 专利号 专利权人'},
   {t:'研究院资质证书 · 战略合作协议与营业执照', k:'战略合作协议 营业执照 华税税务师事务所 统一社会信用代码 经营范围'}
 ];
+// 阅读顺序：封面 → 前言 → 目录 → 研究院资质证书 → 01–09 章节
+const PAGE_ORDER = [1,2,3,36,37,38, ...Array.from({length:32},(_,i)=>i+4)];
+const UI_OF = {}; PAGE_ORDER.forEach((sp,i)=>{ UI_OF[sp] = i+1; });
+const PAGES = PAGE_ORDER.map(sp => PAGES_RAW[sp-1]);
 const CHAPTERS = [
   {num:'01',title:'设立批复与证照文件',page:4,items:[
     ['业务主管单位批复',4],['行政许可决定书',4],['民办非企业单位登记证书',4],['党支部成立批复',4]]},
@@ -550,6 +555,17 @@ const CHAPTERS = [
   {num:'10',title:'研究院资质证书',page:36,items:[
     ['民办非企业单位登记证书',36],['发明专利证书与专利登记簿副本',37],['战略合作协议与营业执照',38]]}
 ];
+// 目录页码按新阅读顺序重映射，并把研究院资质证书移至目录之后
+CHAPTERS.forEach(ch => {
+  ch.page = UI_OF[ch.page];
+  ch.items = ch.items.map(([t,p]) => [t, UI_OF[p]]);
+});
+const certIdx = CHAPTERS.findIndex(c => c.title === '研究院资质证书');
+if (certIdx > 0){
+  const cert = CHAPTERS.splice(certIdx, 1)[0];
+  cert.num = '◆';
+  CHAPTERS.unshift(cert);
+}
 
 /* ================= 状态 ================= */
 const N = PAGES.length;
@@ -569,14 +585,14 @@ const stage = $('stage'), canvas = $('canvas'), pageWindow = $('pageWindow'), pa
 // 默认排版：封面单页 → 第 2~38 跨页双页 → 封底单页
 const READ_ORDER = (() => {
   const a = [{s:1, d:'right'}];
-  for (let sp = 2; sp <= N; sp++) a.push({s:sp, d:'full'});
+  for (const sp of PAGE_ORDER.slice(1)) a.push({s:sp, d:'full'});
   a.push({s:1, d:'left'});
   return a;
 })();
 // 全单页精读顺序：封面 → 全部内页逐页 → 封底
 const HALF_ORDER = (() => {
   const a = [{s:1, d:'right'}];
-  for (let sp = 2; sp <= N; sp++) a.push({s:sp, d:'left'}, {s:sp, d:'right'});
+  for (const sp of PAGE_ORDER.slice(1)) a.push({s:sp, d:'left'}, {s:sp, d:'right'});
   a.push({s:1, d:'left'});
   return a;
 })();
@@ -585,6 +601,10 @@ function totalSteps(){ return order().length; }
 function currentSpread(){ return order()[step].s; }
 function currentSide(){ return order()[step].d; }
 function stepFor(sp, side){ return order().findIndex(x => x.s === sp && x.d === side); }
+function stepForPage(uiPage, side){
+  const sp = PAGE_ORDER[uiPage - 1];
+  return sp ? stepFor(sp, side) : -1;
+}
 
 /* ================= 尺寸与缩放 ================= */
 function calcFit(){
@@ -787,7 +807,7 @@ function renderPage(animate){
   $('btnLast').disabled = step >= totalSteps() - 1;
   const label = step === 0 ? '封面 · 榆林云集数字化发展研究院'
     : step === totalSteps() - 1 ? '封底 · 赋能能源数字转型 构筑塞上科创未来'
-    : (side === 'full' ? PAGES[spread-1].t : `${PAGES[spread-1].t} · ${side==='left'?'左页':'右页'}`);
+    : (side === 'full' ? PAGES[UI_OF[spread]-1].t : `${PAGES[UI_OF[spread]-1].t} · ${side==='left'?'左页':'右页'}`);
   document.title = `${String(spread).padStart(2,'0')} ${label} · 榆林云集数字化发展研究院电子手册`;
   syncCurrentHighlights();
   applyLayout();
@@ -939,7 +959,7 @@ function goToStep(target, animate){
 function goToPage(page, side){
   const p = Math.max(1, Math.min(N, page));
   const targetSide = p === 1 ? 'right' : (halfMode ? 'left' : 'full');
-  const s = stepFor(p, targetSide);
+  const s = stepForPage(p, targetSide);
   goToStep(s >= 0 ? s : 0, true);
 }
 function flip(dir){ goToStep(step + dir, dir > 0 ? 'next' : 'prev'); }
@@ -993,7 +1013,7 @@ function buildTOC(){
 function buildThumbs(){
   $('thumbGrid').innerHTML = PAGES.map((p, i) => `
     <button class="thumb-card" data-goto="${i+1}">
-      <img src="${asset(`assets/thumbs/t${String(i+1).padStart(2,'0')}.webp`)}" alt="第${i+1}页" loading="lazy">
+      <img src="${asset(`assets/thumbs/t${String(PAGE_ORDER[i]).padStart(2,'0')}.webp`)}" alt="第${i+1}页" loading="lazy">
       <div class="thumb-meta"><span class="thumb-n">${String(i+1).padStart(2,'0')}</span><span class="thumb-t">${p.t}</span></div>
     </button>`).join('');
   $('thumbGrid').addEventListener('click', e => {
@@ -1002,7 +1022,7 @@ function buildThumbs(){
   });
 }
 function syncCurrentHighlights(){
-  const sp = currentSpread();
+  const sp = UI_OF[currentSpread()];
   document.querySelectorAll('.thumb-card').forEach(el => el.classList.toggle('current', Number(el.dataset.goto) === sp));
   document.querySelectorAll('[data-goto]').forEach(el => {
     if (el.classList.contains('toc-head') || el.classList.contains('thumb-card') || el.parentElement.classList.contains('toc-sub'))
@@ -1229,8 +1249,8 @@ if (isMobileView()){
 const urlPage = parseInt(new URLSearchParams(location.search).get('p'), 10);
 if (urlPage >= 1 && urlPage <= N){
   const s = halfMode
-    ? stepFor(urlPage, urlPage === 1 ? 'right' : 'left')
-    : stepFor(urlPage, urlPage === 1 ? 'right' : 'full');
+    ? stepForPage(urlPage, urlPage === 1 ? 'right' : 'left')
+    : stepForPage(urlPage, urlPage === 1 ? 'right' : 'full');
   if (s >= 0) step = s;
 }
 zoom = 1;
