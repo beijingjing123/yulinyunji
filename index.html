@@ -104,6 +104,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
   background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 3%,transparent 9%),
              linear-gradient(270deg,rgba(0,0,0,.06),transparent 2%);opacity:.85}
 /* 双页内页：书本中缝褶皱（装订暗影 + 折痕高光 + 纸张弯曲受光） */
+.page-window.spread.no-crease::after{display:none}
 .page-window.spread::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
   background:
     linear-gradient(90deg,transparent calc(50% - .12%),rgba(255,255,255,.72) 50%,transparent calc(50% + .12%)),
@@ -595,7 +596,10 @@ const READ_ORDER = (() => {
 // 全单页精读顺序：封面 → 全部内页逐页 → 封底
 const HALF_ORDER = (() => {
   const a = [{s:1, d:'right'}];
-  for (const sp of PAGE_ORDER.slice(1)) a.push({s:sp, d:'left'}, {s:sp, d:'right'});
+  for (const sp of PAGE_ORDER.slice(1)) {
+    if (sp >= 37 && sp <= 40) a.push({s:sp, d:'full'}); // 证书整页单张展示，不拆分半页
+    else a.push({s:sp, d:'left'}, {s:sp, d:'right'});
+  }
   a.push({s:1, d:'left'});
   return a;
 })();
@@ -700,7 +704,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261228h';
+const COVER_VER = '20261228i';
 function asset(path){ return /\/[pt](01|3[6-9]|40)\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -770,6 +774,7 @@ function renderPage(animate){
   pageWindow.classList.toggle('half', side !== 'full');
   pageWindow.classList.toggle('half-right', side === 'right');
   pageWindow.classList.toggle('spread', side === 'full');
+  pageWindow.classList.toggle('no-crease', spread >= 37 && spread <= 40);
   if (fullCache.has(p)){
     $('loading').classList.remove('show');
     if (pageImg.getAttribute('src') !== src){ pageImg.onload = null; pageImg.src = src; }
@@ -822,6 +827,7 @@ function setFaceImages(el, spread, side){
   const svg = asset(`assets/vector/p${p}.svg`);
   el.classList.toggle('half', side !== 'full');
   el.classList.toggle('half-right', side === 'right');
+  el.classList.toggle('no-crease', spread >= 37 && spread <= 40);
   const imgs = el.querySelectorAll('img');
   const base = imgs[0], vec = imgs[1];
   if (base.getAttribute('src') !== webp) base.src = webp;
