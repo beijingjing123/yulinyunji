@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>榆林云集数字化发展研究院 · 高质量发展工作指南电子手册</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="榆林云集数字化发展研究院高质量发展工作指南电子手册，40页超高清跨页阅读，含研究院资质证书（一页一张），支持目录、缩略图、检索、缩放与全屏。">
+<meta name="description" content="榆林云集数字化发展研究院高质量发展工作指南电子手册，42页超高清阅读，含研究院资质证书（单面一页一张），支持目录、缩略图、检索、缩放与全屏。">
 <style>
 :root{
   --brand:#00693e;
@@ -104,7 +104,6 @@ button:disabled{opacity:.35;cursor:not-allowed}
   background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 3%,transparent 9%),
              linear-gradient(270deg,rgba(0,0,0,.06),transparent 2%);opacity:.85}
 /* 双页内页：书本中缝褶皱（装订暗影 + 折痕高光 + 纸张弯曲受光） */
-.page-window.spread.no-crease::after{display:none}
 .page-window.spread::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
   background:
     linear-gradient(90deg,transparent calc(50% - .12%),rgba(255,255,255,.72) 50%,transparent calc(50% + .12%)),
@@ -426,7 +425,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
           <input id="searchInput" type="search" placeholder="输入章节、制度或关键词…" autocomplete="off">
           <button id="searchBtn">搜索</button>
         </div>
-        <div class="search-summary" id="searchSummary">可检索 40 页标题、章节与核心关键词</div>
+        <div class="search-summary" id="searchSummary">可检索 42 页标题、章节与核心关键词</div>
         <div id="searchResults"></div>
       </div>
       <div class="panel-view" id="view-help">
@@ -459,7 +458,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
     <span class="sep"></span>
     <button class="bbtn" id="btnFirst" title="第一页"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5l-9 7 9 7V5z"/></svg></button>
     <button class="bbtn" id="btnPrev" title="上一页"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-    <div class="page-box"><input id="pageInput" type="number" min="1" max="40" value="1" aria-label="页码"><span id="pageTotal">/ 40</span></div>
+    <div class="page-box"><input id="pageInput" type="number" min="1" max="42" value="1" aria-label="页码"><span id="pageTotal">/ 42</span></div>
     <button class="bbtn" id="btnNext" title="下一页"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
     <button class="bbtn" id="btnLast" title="最后一页"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l9 7-9 7V5z"/></svg></button>
     <span class="sep"></span>
@@ -523,10 +522,8 @@ const PAGES_RAW = [
   {t:'研究院资质证书 · 战略合作协议', k:'战略合作协议 华税税务师事务所 榆林云集数字化发展研究院 战略合作'},
   {t:'研究院资质证书 · 营业执照', k:'营业执照 统一社会信用代码 经营范围 榆林云集数字化发展研究院'}
 ];
-// 阅读顺序：封面 → 前言 → 目录 → 研究院资质证书（一页一张） → 01–09 章节
+// 物理跨页顺序：封面 → 前言 → 目录 → 研究院资质证书 → 01–09 章节
 const PAGE_ORDER = [1,2,3,36,37,38,39,40, ...Array.from({length:32},(_,i)=>i+4)];
-const UI_OF = {}; PAGE_ORDER.forEach((sp,i)=>{ UI_OF[sp] = i+1; });
-const PAGES = PAGE_ORDER.map(sp => PAGES_RAW[sp-1]);
 const CHAPTERS = [
   {num:'01',title:'设立批复与证照文件',page:4,items:[
     ['业务主管单位批复',4],['行政许可决定书',4],['民办非企业单位登记证书',4],['党支部成立批复',4]]},
@@ -559,20 +556,8 @@ const CHAPTERS = [
     ['民办非企业单位登记证书',36],['发明专利证书与专利登记簿副本（一）',37],
     ['发明专利证书与专利登记簿副本（二）',38],['战略合作协议',39],['营业执照',40]]}
 ];
-// 目录页码按新阅读顺序重映射，并把研究院资质证书移至目录之后
-CHAPTERS.forEach(ch => {
-  ch.page = UI_OF[ch.page];
-  ch.items = ch.items.map(([t,p]) => [t, UI_OF[p]]);
-});
-const certIdx = CHAPTERS.findIndex(c => c.title === '研究院资质证书');
-if (certIdx > 0){
-  const cert = CHAPTERS.splice(certIdx, 1)[0];
-  cert.num = '◆';
-  CHAPTERS.unshift(cert);
-}
-
 /* ================= 状态 ================= */
-const N = PAGES.length;
+const N = PAGES_RAW.length;
 let step = 0;               // 当前阅读序列索引
 let halfMode = false;       // false=默认混合排版（封面/封底单页，其余双页）；true=全单页精读
 let zoom = 1;               // 1 = 高度适应屏幕；>1 = 放大精读
@@ -586,32 +571,57 @@ let activePanel = null;
 const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('canvas'), pageWindow = $('pageWindow'), pageImg = $('pageImg'), vectorImg = $('vectorImg');
 
-// 默认排版：封面单页 → 第 2~38 跨页双页 → 封底单页
+// 默认阅读序列：证书区为「绿色扉页 1 张 + 5 张证书单面显示」，其余为跨页
 const READ_ORDER = (() => {
   const a = [{s:1, d:'right'}];
-  for (const sp of PAGE_ORDER.slice(1)) a.push({s:sp, d:'full'});
+  for (const sp of PAGE_ORDER.slice(1)) {
+    if (sp === 36) a.push({s:36, d:'left'}, {s:36, d:'right'});
+    else if (sp >= 37 && sp <= 40) a.push({s:sp, d:'right'});
+    else a.push({s:sp, d:'full'});
+  }
   a.push({s:1, d:'left'});
   return a;
 })();
-// 全单页精读顺序：封面 → 全部内页逐页 → 封底
+// 全单页精读序列：证书区与默认一致（均为单面），其余跨页拆左右单页
 const HALF_ORDER = (() => {
   const a = [{s:1, d:'right'}];
   for (const sp of PAGE_ORDER.slice(1)) {
-    if (sp >= 37 && sp <= 40) a.push({s:sp, d:'full'}); // 证书整页单张展示，不拆分半页
+    if (sp === 36) a.push({s:36, d:'left'}, {s:36, d:'right'});
+    else if (sp >= 37 && sp <= 40) a.push({s:sp, d:'right'});
     else a.push({s:sp, d:'left'}, {s:sp, d:'right'});
   }
   a.push({s:1, d:'left'});
   return a;
 })();
+// 标题与阅读步骤一一对应
+const PAGES = READ_ORDER.map((x, i) => i === 3
+  ? {t:'研究院资质证书 · 章节扉页', k:'研究院资质证书 章节扉页'}
+  : PAGES_RAW[x.s - 1]);
+function stepOfRead(sp, side){
+  return READ_ORDER.findIndex(x => x.s === sp && (side ? x.d === side : true)) + 1;
+}
+// 目录页码映射到阅读步骤，并把研究院资质证书移至目录之后
+CHAPTERS.forEach(ch => {
+  if (ch.title === '研究院资质证书'){
+    ch.page = stepOfRead(36, 'left');
+    ch.items = ch.items.map(([t,p]) => [t, stepOfRead(p, 'right')]);
+  } else {
+    ch.page = stepOfRead(ch.page);
+    ch.items = ch.items.map(([t,p]) => [t, stepOfRead(p)]);
+  }
+});
+const certIdx = CHAPTERS.findIndex(c => c.title === '研究院资质证书');
+if (certIdx > 0){
+  const cert = CHAPTERS.splice(certIdx, 1)[0];
+  cert.num = '◆';
+  CHAPTERS.unshift(cert);
+}
+
 function order(){ return halfMode ? HALF_ORDER : READ_ORDER; }
 function totalSteps(){ return order().length; }
 function currentSpread(){ return order()[step].s; }
 function currentSide(){ return order()[step].d; }
 function stepFor(sp, side){ return order().findIndex(x => x.s === sp && x.d === side); }
-function stepForPage(uiPage, side){
-  const sp = PAGE_ORDER[uiPage - 1];
-  return sp ? stepFor(sp, side) : -1;
-}
 
 /* ================= 尺寸与缩放 ================= */
 function calcFit(){
@@ -704,7 +714,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261228i';
+const COVER_VER = '20261228j';
 function asset(path){ return /\/[pt](01|3[6-9]|40)\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -774,7 +784,6 @@ function renderPage(animate){
   pageWindow.classList.toggle('half', side !== 'full');
   pageWindow.classList.toggle('half-right', side === 'right');
   pageWindow.classList.toggle('spread', side === 'full');
-  pageWindow.classList.toggle('no-crease', spread >= 37 && spread <= 40);
   if (fullCache.has(p)){
     $('loading').classList.remove('show');
     if (pageImg.getAttribute('src') !== src){ pageImg.onload = null; pageImg.src = src; }
@@ -815,7 +824,7 @@ function renderPage(animate){
   $('btnLast').disabled = step >= totalSteps() - 1;
   const label = step === 0 ? '封面 · 榆林云集数字化发展研究院'
     : step === totalSteps() - 1 ? '封底 · 赋能能源数字转型 构筑塞上科创未来'
-    : (side === 'full' ? PAGES[UI_OF[spread]-1].t : `${PAGES[UI_OF[spread]-1].t} · ${side==='left'?'左页':'右页'}`);
+    : PAGES[step].t;
   document.title = `${String(spread).padStart(2,'0')} ${label} · 榆林云集数字化发展研究院电子手册`;
   syncCurrentHighlights();
   applyLayout();
@@ -827,7 +836,6 @@ function setFaceImages(el, spread, side){
   const svg = asset(`assets/vector/p${p}.svg`);
   el.classList.toggle('half', side !== 'full');
   el.classList.toggle('half-right', side === 'right');
-  el.classList.toggle('no-crease', spread >= 37 && spread <= 40);
   const imgs = el.querySelectorAll('img');
   const base = imgs[0], vec = imgs[1];
   if (base.getAttribute('src') !== webp) base.src = webp;
@@ -966,9 +974,11 @@ function goToStep(target, animate){
   renderPage(null);
 }
 function goToPage(page, side){
-  const p = Math.max(1, Math.min(N, page));
-  const targetSide = p === 1 ? 'right' : (halfMode ? 'left' : 'full');
-  const s = stepForPage(p, targetSide);
+  const p = Math.max(1, Math.min(totalSteps(), page));
+  const target = READ_ORDER[p - 1];
+  const s = halfMode
+    ? HALF_ORDER.findIndex(x => x.s === target.s && x.d === target.d)
+    : p - 1;
   goToStep(s >= 0 ? s : 0, true);
 }
 function flip(dir){ goToStep(step + dir, dir > 0 ? 'next' : 'prev'); }
@@ -1020,22 +1030,25 @@ function buildTOC(){
   });
 }
 function buildThumbs(){
-  $('thumbGrid').innerHTML = PAGES.map((p, i) => `
-    <button class="thumb-card" data-goto="${i+1}">
-      <img src="${asset(`assets/thumbs/t${String(PAGE_ORDER[i]).padStart(2,'0')}.webp`)}" alt="第${i+1}页" loading="lazy">
-      <div class="thumb-meta"><span class="thumb-n">${String(i+1).padStart(2,'0')}</span><span class="thumb-t">${p.t}</span></div>
-    </button>`).join('');
+  $('thumbGrid').innerHTML = READ_ORDER.map((x, i) => {
+    const src = (x.s === 36 && x.d === 'left') ? 'assets/thumbs/t36_div.webp'
+      : asset(`assets/thumbs/t${String(x.s).padStart(2,'0')}.webp`);
+    return `<button class="thumb-card" data-goto="${i+1}">
+      <img src="${src}" alt="第${i+1}页" loading="lazy">
+      <div class="thumb-meta"><span class="thumb-n">${String(i+1).padStart(2,'0')}</span><span class="thumb-t">${PAGES[i].t}</span></div>
+    </button>`;
+  }).join('');
   $('thumbGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-goto]');
     if (b){ goToPage(Number(b.dataset.goto)); closePanel(); }
   });
 }
 function syncCurrentHighlights(){
-  const sp = UI_OF[currentSpread()];
-  document.querySelectorAll('.thumb-card').forEach(el => el.classList.toggle('current', Number(el.dataset.goto) === sp));
+  const cur = step + 1;
+  document.querySelectorAll('.thumb-card').forEach(el => el.classList.toggle('current', Number(el.dataset.goto) === cur));
   document.querySelectorAll('[data-goto]').forEach(el => {
     if (el.classList.contains('toc-head') || el.classList.contains('thumb-card') || el.parentElement.classList.contains('toc-sub'))
-      el.classList.toggle('current', Number(el.dataset.goto) === sp);
+      el.classList.toggle('current', Number(el.dataset.goto) === cur);
   });
 }
 function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -1256,10 +1269,11 @@ if (isMobileView()){
   $('btnMode').classList.remove('active');
 }
 const urlPage = parseInt(new URLSearchParams(location.search).get('p'), 10);
-if (urlPage >= 1 && urlPage <= N){
+if (urlPage >= 1 && urlPage <= totalSteps()){
+  const target = READ_ORDER[urlPage - 1];
   const s = halfMode
-    ? stepForPage(urlPage, urlPage === 1 ? 'right' : 'left')
-    : stepForPage(urlPage, urlPage === 1 ? 'right' : 'full');
+    ? HALF_ORDER.findIndex(x => x.s === target.s && x.d === target.d)
+    : urlPage - 1;
   if (s >= 0) step = s;
 }
 zoom = 1;
