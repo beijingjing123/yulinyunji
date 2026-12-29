@@ -171,9 +171,9 @@
 <use data-text="U" xlink:href="#font_1_56" transform="matrix(7.2,0,0,-7.2,321.18147,56)" fill="#d9f5e6"/>
 <use data-text="T" xlink:href="#font_1_55" transform="matrix(7.2,0,0,-7.2,326.21427,56)" fill="#d9f5e6"/>
 <use data-text="E" xlink:href="#font_1_40" transform="matrix(7.2,0,0,-7.2,330.18867,56)" fill="#d9f5e6"/>
-<use data-text="1" xlink:href="#font_2_23" transform="matrix(96,0,0,-96,62,248)" fill="#6edca5"/>
-<use data-text="0" xlink:href="#font_2_22" transform="matrix(96,0,0,-96,121.136,248)" fill="#6edca5"/>
-<path transform="matrix(1,0,0,-1,0,807.874)" stroke-width="1.2" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#6edca5" d="M210 629.874 246 559.874"/>
+
+
+
 <use data-text="&#x7814;" xlink:href="#font_2_2322" transform="matrix(34,0,0,-34,62,318)" fill="#ffffff"/>
 <use data-text="&#x7a76;" xlink:href="#font_2_2366" transform="matrix(34,0,0,-34,96,318)" fill="#ffffff"/>
 <use data-text="&#x9662;" xlink:href="#font_2_2914" transform="matrix(34,0,0,-34,130,318)" fill="#ffffff"/>
