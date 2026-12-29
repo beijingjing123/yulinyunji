@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>榆林云集数字化发展研究院 · 高质量发展工作指南电子手册</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="榆林云集数字化发展研究院高质量发展工作指南电子手册，42页超高清阅读，含研究院资质证书（单面一页一张），支持目录、缩略图、检索、缩放与全屏。">
+<meta name="description" content="榆林云集数字化发展研究院高质量发展工作指南电子手册，46页超高清阅读，含研究院资质证书（双页放大、一页一张），支持目录、缩略图、检索、缩放与全屏。">
 <style>
 :root{
   --brand:#00693e;
@@ -425,7 +425,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
           <input id="searchInput" type="search" placeholder="输入章节、制度或关键词…" autocomplete="off">
           <button id="searchBtn">搜索</button>
         </div>
-        <div class="search-summary" id="searchSummary">可检索 42 页标题、章节与核心关键词</div>
+        <div class="search-summary" id="searchSummary">可检索 46 页标题、章节与核心关键词</div>
         <div id="searchResults"></div>
       </div>
       <div class="panel-view" id="view-help">
@@ -458,7 +458,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
     <span class="sep"></span>
     <button class="bbtn" id="btnFirst" title="第一页"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5l-9 7 9 7V5z"/></svg></button>
     <button class="bbtn" id="btnPrev" title="上一页"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-    <div class="page-box"><input id="pageInput" type="number" min="1" max="42" value="1" aria-label="页码"><span id="pageTotal">/ 42</span></div>
+    <div class="page-box"><input id="pageInput" type="number" min="1" max="46" value="1" aria-label="页码"><span id="pageTotal">/ 46</span></div>
     <button class="bbtn" id="btnNext" title="下一页"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
     <button class="bbtn" id="btnLast" title="最后一页"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l9 7-9 7V5z"/></svg></button>
     <span class="sep"></span>
@@ -518,13 +518,17 @@ const PAGES_RAW = [
   {t:'配套附件与表单模板（附件五至六）', k:'附件五 问题整改销号通知单 附件六 年度绩效考核简表'},
   {t:'研究院资质证书 · 章节扉页与民办非企业单位登记证书', k:'研究院资质证书 章节扉页 民办非企业单位登记证书 法人登记证书 统一社会信用代码 榆林市数据局'},
   {t:'研究院资质证书 · 民办非企业单位登记证书（副本）', k:'研究院资质证书 民办非企业单位登记证书副本 统一社会信用代码 榆林市数据局'},
-  {t:'研究院资质证书 · 发明专利证书与专利登记簿副本（一）', k:'发明专利证书 专利登记簿副本 国家知识产权局 专利号 专利权人'},
-  {t:'研究院资质证书 · 发明专利证书与专利登记簿副本（二）', k:'发明专利证书 专利登记簿副本 国家知识产权局 专利号 专利权人'},
+  {t:'研究院资质证书 · 发明专利证书（一）与附页', k:'发明专利证书 国家知识产权局 专利号 专利权人 附图'},
+  {t:'研究院资质证书 · 专利登记簿副本（一）与续页', k:'专利登记簿副本 国家知识产权局 专利号 专利权人'},
+  {t:'研究院资质证书 · 专利登记簿副本附页', k:'专利登记簿副本附页 著录项目变更 国家知识产权局'},
+  {t:'研究院资质证书 · 发明专利证书（二）与附页', k:'发明专利证书 国家知识产权局 专利号 专利权人 附图'},
+  {t:'研究院资质证书 · 专利登记簿副本（二）与（三）', k:'专利登记簿副本 国家知识产权局 专利号 专利权人'},
+  {t:'研究院资质证书 · 专利登记簿副本（四）与附页', k:'专利登记簿副本 国家知识产权局 专利号 专利权人 附页'},
   {t:'研究院资质证书 · 战略合作协议', k:'战略合作协议 华税税务师事务所 榆林云集数字化发展研究院 战略合作'},
   {t:'研究院资质证书 · 营业执照', k:'营业执照 统一社会信用代码 经营范围 榆林云集数字化发展研究院'}
 ];
 // 物理跨页顺序：封面 → 前言 → 目录 → 研究院资质证书 → 01–09 章节
-const PAGE_ORDER = [1,2,3,36,37,38,39,40,41, ...Array.from({length:32},(_,i)=>i+4)];
+const PAGE_ORDER = [1,2,3,36,37,38,39,40,41,42,43,44,45, ...Array.from({length:32},(_,i)=>i+4)];
 const CHAPTERS = [
   {num:'01',title:'设立批复与证照文件',page:4,items:[
     ['业务主管单位批复',4],['行政许可决定书',4],['民办非企业单位登记证书',4],['党支部成立批复',4]]},
@@ -554,8 +558,10 @@ const CHAPTERS = [
   {num:'09',title:'附则',page:32,items:[
     ['指南修订、审议、备案流程',33],['生效说明与解释权',33],['配套附件与表单模板',34]]},
   {num:'10',title:'研究院资质证书',page:36,items:[
-    ['民办非企业单位登记证书',36],['民办非企业单位登记证书（副本）',37],['发明专利证书与专利登记簿副本（一）',38],
-    ['发明专利证书与专利登记簿副本（二）',39],['战略合作协议',40],['营业执照',41]]}
+    ['民办非企业单位登记证书',36],['民办非企业单位登记证书（副本）',37],
+    ['发明专利证书（一）与附页',38],['专利登记簿副本（一）与续页',39],['专利登记簿副本附页',40],
+    ['发明专利证书（二）与附页',41],['专利登记簿副本（二）与（三）',42],['专利登记簿副本（四）与附页',43],
+    ['战略合作协议',44],['营业执照',45]]}
 ];
 /* ================= 状态 ================= */
 const N = PAGES_RAW.length;
@@ -583,7 +589,7 @@ const READ_ORDER = (() => {
 const HALF_ORDER = (() => {
   const a = [{s:1, d:'right'}];
   for (const sp of PAGE_ORDER.slice(1)) {
-    if (sp >= 36 && sp <= 41) a.push({s:sp, d:'full'});
+    if (sp >= 36 && sp <= 45) a.push({s:sp, d:'full'});
     else a.push({s:sp, d:'left'}, {s:sp, d:'right'});
   }
   a.push({s:1, d:'left'});
@@ -708,8 +714,8 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261228m';
-function asset(path){ return /\/[pt](01|3[6-9]|4[01])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
+const COVER_VER = '20261228n';
+function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
   if (want === vectorActive) return;
