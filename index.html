@@ -727,7 +727,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261229i';
+const COVER_VER = '20261229j';
 function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -1047,6 +1047,7 @@ function goToStep(target, animate){
   renderPage(null);
 }
 function goToPage(page, side){
+  stopPlay();
   const p = Math.max(1, Math.min(totalSteps(), page));
   const target = READ_ORDER[p - 1];
   const s = halfMode
@@ -1174,11 +1175,12 @@ $('panelClose').addEventListener('click', closePanel);
 $('scrim').addEventListener('click', closePanel);
 $('zonePrev').addEventListener('click', () => { stopPlay(); flip(-1); });
 $('zoneNext').addEventListener('click', () => { stopPlay(); flip(1); });
-$('btnFirst').addEventListener('click', () => goToStep(0,'prev'));
-$('btnLast').addEventListener('click', () => goToStep(totalSteps()-1,'next'));
-$('btnPrev').addEventListener('click', () => flip(-1));
-$('btnNext').addEventListener('click', () => flip(1));
+$('btnFirst').addEventListener('click', () => { stopPlay(); goToStep(0,'prev'); });
+$('btnLast').addEventListener('click', () => { stopPlay(); goToStep(totalSteps()-1,'next'); });
+$('btnPrev').addEventListener('click', () => { stopPlay(); flip(-1); });
+$('btnNext').addEventListener('click', () => { stopPlay(); flip(1); });
 $('pageInput').addEventListener('change', e => {
+  stopPlay();
   const el = e.target;
   const v = Math.max(1, Math.min(totalSteps(), parseInt(el.value, 10) || 1));
   // 越界钳制后即使目标步未变，也要把输入框归一到实际页码
@@ -1199,6 +1201,7 @@ function locateStep(sp, side){
   return s < 0 ? 0 : s;
 }
 $('btnMode').addEventListener('click', () => {
+  stopPlay();
   const sp = currentSpread(), side = currentSide();
   halfMode = !halfMode;
   $('modeText').textContent = halfMode ? '单页' : '双页';
@@ -1210,6 +1213,7 @@ $('btnMode').addEventListener('click', () => {
   toast(halfMode ? '已切换为全单页阅读' : '已切换为双页排版（封面/封底单页）');
 });
 $('btnRead').addEventListener('click', () => {
+  stopPlay();
   const sp = currentSpread(), side = currentSide();
   if (halfMode && zoom > 1.05){
     halfMode = false;
