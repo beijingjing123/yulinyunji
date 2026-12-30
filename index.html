@@ -727,7 +727,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261229h';
+const COVER_VER = '20261229i';
 function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -1316,6 +1316,12 @@ canvas.addEventListener('dblclick', () => {
 });
 
 document.addEventListener('keydown', e => {
+  // 搜索面板自动聚焦输入框时仍需允许 Esc 关闭面板，其余键在输入聚焦时不误触发
+  if (e.key === 'Escape'){
+    closePanel();
+    if (e.target && e.target.tagName === 'INPUT') e.target.blur();
+    return;
+  }
   if (e.target.tagName === 'INPUT') return;
   const k = e.key;
   if (k === 'ArrowRight' || k === 'PageDown'){ e.preventDefault(); stopPlay(); flip(1); }
@@ -1328,7 +1334,6 @@ document.addEventListener('keydown', e => {
   else if (k === '1'){ zoom = nativeZoom(); resetPan(); }
   else if (k === 'f' || k === 'F'){ toggleFull(); }
   else if (k === '/'){ e.preventDefault(); openPanel('search'); }
-  else if (k === 'Escape'){ closePanel(); }
 });
 let lastBaseDir = baseDir();
 window.addEventListener('resize', () => {
