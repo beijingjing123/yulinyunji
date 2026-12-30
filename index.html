@@ -735,7 +735,7 @@ function syncVectorForZoom(){
 function fetchVectorBlob(p, vsrc){
   let entry = vectorBlobCache.get(p);
   if (entry) return entry.promise.then(() => entry.url);
-  entry = {url:null, promise:null};
+  entry = {url:null, promise:null, vsrc};
   vectorBlobCache.set(p, entry);
   entry.promise = fetch(vsrc).then(r => {
     if (!r.ok) throw new Error('SVG ' + r.status);
