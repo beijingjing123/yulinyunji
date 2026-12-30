@@ -319,6 +319,10 @@ kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid
   .nav-arrow{width:34px;height:52px}
   .tech-hud.tl,.tech-hud.tr{display:none}
 }
+@media(max-width:900px) and (min-width:700px){
+  /* 横屏/平板宽度足够时恢复纯文字按钮标签，避免蓝色色块无说明 */
+  #btnMode .txt,#btnRead .txt{display:inline}
+}
 </style>
 </head>
 <body>
@@ -716,7 +720,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261229b';
+const COVER_VER = '20261229c';
 function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -757,15 +761,33 @@ function fetchVectorBlob(p, vsrc){
     }
     return entry.url;
   }).catch(() => new Promise(resolve => {
-    // file:// 等 fetch 受限环境回退为 Image 直接加载
+    // file:// 等 fetch 受限环境回退为 Image 直接加载；彻底失败时清除缓存条目，允许后续重试
     const im = new Image();
-    const done = ok => { if (ok) vectorCache.add(p); resolve(ok ? vsrc : null); };
+    const done = ok => {
+      if (ok) vectorCache.add(p);
+      else if (vectorBlobCache.get(p) === entry) vectorBlobCache.delete(p);
+      resolve(ok ? vsrc : null);
+    };
     im.onload = () => done(true);
     im.onerror = () => done(false);
     im.src = vsrc;
     if (im.complete && im.naturalWidth) done(true);
   }));
   return entry.promise;
+}
+// 相邻页 SVG 预取队列：等当前页矢量就绪后再拉取，避免冷启动首屏争抢带宽
+const vectorPrefetchQueue = new Map();
+let vectorPrefetchTimer = null;
+function queueVectorPrefetch(p, vsrc){
+  if (vectorBlobCache.has(p) || vectorPrefetchQueue.has(p)) return;
+  vectorPrefetchQueue.set(p, vsrc);
+  if (!vectorPrefetchTimer) vectorPrefetchTimer = setTimeout(flushVectorPrefetch, 8000);
+}
+function flushVectorPrefetch(){
+  clearTimeout(vectorPrefetchTimer); vectorPrefetchTimer = null;
+  const items = [...vectorPrefetchQueue];
+  vectorPrefetchQueue.clear();
+  for (const [p, vsrc] of items) fetchVectorBlob(p, vsrc);
 }
 function preload(n){
   if (n < 1 || n > N) return;
@@ -774,8 +796,10 @@ function preload(n){
     const im = new Image();
     im.onload = () => fullCache.add(p);
     im.src = asset(`assets/${baseDir()}/p${p}.webp`);
-    // 矢量与底图并行预取，避免大 SVG 串行等待
-    fetchVectorBlob(p, asset(`assets/vector/p${p}.svg`));
+    const vsrc = asset(`assets/vector/p${p}.svg`);
+    if (vectorImg.classList.contains('ready') || String(currentSpread()).padStart(2,'0') === p)
+      fetchVectorBlob(p, vsrc);
+    else queueVectorPrefetch(p, vsrc);
   };
   if (window.requestIdleCallback) requestIdleCallback(run, {timeout:isMobileView() ? 2000 : 600});
   else setTimeout(run, isMobileView() ? 600 : 150);
@@ -797,6 +821,7 @@ function scheduleVector(p, vsrc){
     vectorCache.add(p);
     vectorImg.classList.add('ready');
     pageWindow.classList.add('vec-ready');
+    flushVectorPrefetch();
   };
   const apply = src => {
     if (myToken !== vectorToken || String(currentSpread()).padStart(2,'0') !== p) return;
@@ -807,7 +832,7 @@ function scheduleVector(p, vsrc){
   };
   const entry = vectorBlobCache.get(p);
   if (entry && entry.url) apply(entry.url);
-  else fetchVectorBlob(p, vsrc).then(url => apply(url || vsrc));
+  else fetchVectorBlob(p, vsrc).then(url => { if (url) apply(url); });
 }
 function renderPage(animate){
   const spread = currentSpread(), side = currentSide();
