@@ -625,6 +625,9 @@ if (certIdx > 0){
   CHAPTERS.unshift(cert);
 }
 
+// 目录/缩略图/检索统一使用 READ_ORDER 的页码；切到单页后映射到同一跨页的起始半页
+const READ_TO_HALF = READ_ORDER.map(x =>
+  Math.max(0, HALF_ORDER.findIndex(y => y.s === x.s && (y.d === x.d || y.d === 'left'))));
 function order(){ return halfMode ? HALF_ORDER : READ_ORDER; }
 function totalSteps(){ return order().length; }
 function currentSpread(){ return order()[step].s; }
@@ -727,7 +730,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261229j';
+const COVER_VER = '20261230a';
 function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -1048,11 +1051,9 @@ function goToStep(target, animate){
 }
 function goToPage(page, side){
   stopPlay();
-  const p = Math.max(1, Math.min(totalSteps(), page));
-  const target = READ_ORDER[p - 1];
-  const s = halfMode
-    ? HALF_ORDER.findIndex(x => x.s === target.s && x.d === target.d)
-    : p - 1;
+  const p = Math.max(1, Math.min(READ_ORDER.length, page));
+  // 目录/缩略图/检索按 46 步编号，单页模式下映射到同一跨页，避免跳回封面
+  const s = halfMode ? READ_TO_HALF[p - 1] : p - 1;
   goToStep(s >= 0 ? s : 0, true);
 }
 function flip(dir){ goToStep(step + dir, dir > 0 ? 'next' : 'prev'); }
@@ -1118,7 +1119,8 @@ function buildThumbs(){
 }
 function syncCurrentHighlights(){
   const e = order()[step];
-  const cur = READ_ORDER.findIndex(x => x.s === e.s && x.d === e.d) + 1;
+  // 单页模式的 left/right 半页统一高亮所属跨页，封底左半页高亮最后一步
+  const cur = READ_ORDER.findIndex(x => x.s === e.s && (x.d === e.d || x.d === 'full')) + 1;
   document.querySelectorAll('.thumb-card').forEach(el => el.classList.toggle('current', Number(el.dataset.goto) === cur));
   document.querySelectorAll('[data-goto]').forEach(el => {
     if (el.classList.contains('toc-head') || el.classList.contains('thumb-card') || el.parentElement.classList.contains('toc-sub'))
@@ -1358,11 +1360,8 @@ if (isMobileView()){
   $('btnMode').classList.remove('active');
 }
 const urlPage = parseInt(new URLSearchParams(location.search).get('p'), 10);
-if (urlPage >= 1 && urlPage <= totalSteps()){
-  const target = READ_ORDER[urlPage - 1];
-  const s = halfMode
-    ? HALF_ORDER.findIndex(x => x.s === target.s && x.d === target.d)
-    : urlPage - 1;
+if (urlPage >= 1 && urlPage <= READ_ORDER.length){
+  const s = halfMode ? READ_TO_HALF[urlPage - 1] : urlPage - 1;
   if (s >= 0) step = s;
 }
 zoom = 1;
