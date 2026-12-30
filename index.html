@@ -696,10 +696,10 @@ function setZoom(z, cx, cy){
   applyLayout();
 }
 function resetPan(){ panX = panY = 0; applyLayout(); }
-// 放大后默认对齐可读页的左上角，保证行首不被裁切
+// 放大后默认对齐可读页的左上角，保证行首与表格首列不被裁切
 function resetReadingPan(){
   panX = panY = 0;
-  if (zoom > 1.005 && currentSide() !== 'full'){
+  if (zoom > 1.005){
     panX = Math.max(0, (fitW * zoom - stage.clientWidth) / 2);
     panY = Math.max(0, (fitH * zoom - stage.clientHeight) / 2);
   }
@@ -720,7 +720,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261229c';
+const COVER_VER = '20261229d';
 function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -1175,7 +1175,11 @@ $('pageInput').addEventListener('change', e => {
   const v = Math.max(1, Math.min(totalSteps(), parseInt(e.target.value, 10) || 1));
   goToStep(v - 1, true);
 });
-$('btnZoomIn').addEventListener('click', () => setZoom(zoom * 1.25));
+$('btnZoomIn').addEventListener('click', () => {
+  const wasFit = zoom <= 1.005;
+  setZoom(zoom * 1.25);
+  if (wasFit) resetReadingPan();
+});
 $('btnZoomOut').addEventListener('click', () => setZoom(zoom / 1.25));
 $('btnFit').addEventListener('click', () => { zoom = 1; resetPan(); });
 $('btnNative').addEventListener('click', () => { zoom = nativeZoom(); resetPan(); toast('已切换至原图 1:1 超清显示'); });
@@ -1298,7 +1302,7 @@ canvas.addEventListener('pointercancel', () => {
 });
 canvas.addEventListener('dblclick', () => {
   clearTimeout(clickFlipTimer);
-  if (zoom <= 1.005) setZoom(2); else { zoom = 1; resetPan(); }
+  if (zoom <= 1.005){ setZoom(2); resetReadingPan(); } else { zoom = 1; resetPan(); }
 });
 
 document.addEventListener('keydown', e => {
@@ -1308,7 +1312,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'ArrowLeft' || k === 'PageUp'){ e.preventDefault(); stopPlay(); flip(-1); }
   else if (k === 'Home'){ goToStep(0,'prev'); }
   else if (k === 'End'){ goToStep(totalSteps()-1,'next'); }
-  else if (k === '+' || k === '='){ setZoom(zoom * 1.25); }
+  else if (k === '+' || k === '='){ const wasFit = zoom <= 1.005; setZoom(zoom * 1.25); if (wasFit) resetReadingPan(); }
   else if (k === '-'){ setZoom(zoom / 1.25); }
   else if (k === '0'){ zoom = 1; resetPan(); }
   else if (k === '1'){ zoom = nativeZoom(); resetPan(); }
