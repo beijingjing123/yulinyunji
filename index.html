@@ -727,7 +727,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261229g';
+const COVER_VER = '20261229h';
 function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -1179,7 +1179,10 @@ $('btnLast').addEventListener('click', () => goToStep(totalSteps()-1,'next'));
 $('btnPrev').addEventListener('click', () => flip(-1));
 $('btnNext').addEventListener('click', () => flip(1));
 $('pageInput').addEventListener('change', e => {
-  const v = Math.max(1, Math.min(totalSteps(), parseInt(e.target.value, 10) || 1));
+  const el = e.target;
+  const v = Math.max(1, Math.min(totalSteps(), parseInt(el.value, 10) || 1));
+  // 越界钳制后即使目标步未变，也要把输入框归一到实际页码
+  el.value = v;
   goToStep(v - 1, true);
 });
 $('btnZoomIn').addEventListener('click', () => {
