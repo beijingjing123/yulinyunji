@@ -716,7 +716,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261229a';
+const COVER_VER = '20261229b';
 function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -862,9 +862,10 @@ function renderPage(animate){
   $('btnPrev').disabled = step === 0;
   $('btnNext').disabled = step >= totalSteps() - 1;
   $('btnLast').disabled = step >= totalSteps() - 1;
+  const curEntry = order()[step];
   const label = step === 0 ? '封面 · 榆林云集数字化发展研究院'
     : step === totalSteps() - 1 ? '封底 · 赋能能源数字转型 构筑塞上科创未来'
-    : PAGES[step].t;
+    : (PAGES_RAW[curEntry.s - 1] ? PAGES_RAW[curEntry.s - 1].t : '');
   document.title = `${String(spread).padStart(2,'0')} ${label} · 榆林云集数字化发展研究院电子手册`;
   syncCurrentHighlights();
   applyLayout();
@@ -1083,7 +1084,8 @@ function buildThumbs(){
   });
 }
 function syncCurrentHighlights(){
-  const cur = step + 1;
+  const e = order()[step];
+  const cur = READ_ORDER.findIndex(x => x.s === e.s && x.d === e.d) + 1;
   document.querySelectorAll('.thumb-card').forEach(el => el.classList.toggle('current', Number(el.dataset.goto) === cur));
   document.querySelectorAll('[data-goto]').forEach(el => {
     if (el.classList.contains('toc-head') || el.classList.contains('thumb-card') || el.parentElement.classList.contains('toc-sub'))
