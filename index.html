@@ -640,6 +640,8 @@ function calcFit(){
 function nativeZoom(){ return IMG_W / fitW; }
 // 按可读字号自动缩放：让单页宽度达到 700px（手机）/ 860px（桌面），保证正文小字清晰
 function readZoom(){
+  // 切换单/双页后立即取缩放值时先刷新 fitW，避免沿用上一布局宽度导致首击不生效
+  calcFit();
   const pageW = fitW * (currentSide() === 'full' ? 0.5 : 1);
   const target = window.innerWidth < 900 ? 720 : 900;
   return Math.max(1, Math.min(nativeZoom() * 1.02, target / pageW));
@@ -721,7 +723,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261229e';
+const COVER_VER = '20261229f';
 function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
