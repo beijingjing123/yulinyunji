@@ -706,6 +706,7 @@ function resetReadingPan(){
 // 矢量文字描边层延后空闲叠加（不阻塞显示，切页即取消），兼顾清晰度与加载速度
 const vectorCache = new Set();
 const fullCache = new Set();
+const vectorBlobCache = new Map(); // 内存缓存 SVG Blob URL，禁用缓存/强刷时也不重复下载大页
 let renderToken = 0;
 let vecTimer = null;
 let vectorActive = false;
@@ -714,7 +715,7 @@ function isMobileView(){ return window.matchMedia('(max-width: 900px), (pointer:
 function baseDir(){ return isMobileView() ? 'crisp_m' : 'crisp'; }
 function shouldLoadVector(){ return true; }
 // 封面资源版本号：避免 GitHub Pages 的 max-age=600 缓存导致旧封面残留
-const COVER_VER = '20261228x';
+const COVER_VER = '20261228y';
 function asset(path){ return /\/[pt](01|3[6-9]|4[0-5])\./.test(path) ? `${path}?v=${COVER_VER}` : path; }
 function syncVectorForZoom(){
   const want = shouldLoadVector();
@@ -730,44 +731,73 @@ function syncVectorForZoom(){
     scheduleVector(p, asset(`assets/vector/p${p}.svg`));
   }
 }
+// SVG 只下载一次并转为内存 Blob URL：即便浏览器禁用缓存或强刷，切页也无需重复拉取大文件
+function fetchVectorBlob(p, vsrc){
+  let entry = vectorBlobCache.get(p);
+  if (entry) return entry.promise.then(() => entry.url);
+  entry = {url:null, promise:null};
+  vectorBlobCache.set(p, entry);
+  entry.promise = fetch(vsrc).then(r => {
+    if (!r.ok) throw new Error('SVG ' + r.status);
+    return r.blob();
+  }).then(blob => {
+    entry.url = URL.createObjectURL(blob);
+    vectorCache.add(p);
+    if (vectorBlobCache.size > 16){
+      const oldest = vectorBlobCache.keys().next().value;
+      const old = vectorBlobCache.get(oldest);
+      vectorBlobCache.delete(oldest);
+      if (old && old.url) URL.revokeObjectURL(old.url);
+    }
+    return entry.url;
+  }).catch(() => new Promise(resolve => {
+    // file:// 等 fetch 受限环境回退为 Image 直接加载
+    const im = new Image();
+    const done = ok => { if (ok) vectorCache.add(p); resolve(ok ? vsrc : null); };
+    im.onload = () => done(true);
+    im.onerror = () => done(false);
+    im.src = vsrc;
+    if (im.complete && im.naturalWidth) done(true);
+  }));
+  return entry.promise;
+}
 function preload(n){
   if (n < 1 || n > N) return;
   const p = String(n).padStart(2,'0');
   const run = () => {
     const im = new Image();
-    im.onload = () => {
-      fullCache.add(p);
-      const v = new Image();
-      v.onload = () => vectorCache.add(p);
-      v.src = asset(`assets/vector/p${p}.svg`);
-    };
+    im.onload = () => fullCache.add(p);
     im.src = asset(`assets/${baseDir()}/p${p}.webp`);
+    // 矢量与底图并行预取，避免大 SVG 串行等待
+    fetchVectorBlob(p, asset(`assets/vector/p${p}.svg`));
   };
-  if (window.requestIdleCallback) requestIdleCallback(run, {timeout:isMobileView() ? 4000 : 1500});
-  else setTimeout(run, isMobileView() ? 1000 : 350);
+  if (window.requestIdleCallback) requestIdleCallback(run, {timeout:isMobileView() ? 2000 : 600});
+  else setTimeout(run, isMobileView() ? 600 : 150);
 }
 function scheduleVector(p, vsrc){
   clearTimeout(vecTimer);
   vectorImg.classList.remove('ready');
   vectorImg.removeAttribute('src');
   pageWindow.classList.remove('vec-ready');
+  let wanted = vsrc;
   const markVec = () => {
-    if (vectorImg.getAttribute('src') !== vsrc || String(currentSpread()).padStart(2,'0') !== p) return;
+    if (vectorImg.getAttribute('src') !== wanted || String(currentSpread()).padStart(2,'0') !== p) return;
     vectorCache.add(p);
     vectorImg.classList.add('ready');
     pageWindow.classList.add('vec-ready');
   };
-  const load = () => {
+  const apply = src => {
     if (String(currentSpread()).padStart(2,'0') !== p) return;
+    wanted = src;
     vectorImg.onload = markVec;
-    vectorImg.src = vsrc;
+    vectorImg.src = src;
     if (vectorImg.complete && vectorImg.naturalWidth) markVec();
   };
-  if (vectorCache.has(p)){
-    vectorImg.onload = markVec;
-    vectorImg.src = vsrc;
-    if (vectorImg.complete && vectorImg.naturalWidth) markVec();
-  } else load();
+  if (vectorBlobCache.has(p) && vectorBlobCache.get(p) && vectorBlobCache.get(p).url){
+    apply(vectorBlobCache.get(p).url);
+  } else {
+    fetchVectorBlob(p, vsrc).then(url => apply(url || vsrc));
+  }
 }
 function renderPage(animate){
   const spread = currentSpread(), side = currentSide();
